@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import CallDriverServiceIcon from "./CallDriverMarks";
 import TaxiContactCard from "../city-cabs/TaxiContactCard";
 import CityCabFaqAccordion from "../city-cabs/CityCabFaqAccordion";
-import { LinkChips, WhyGrid } from "../city-cabs/CityLandingBlocks";
+import { LinkChips } from "../city-cabs/CityLandingBlocks";
 import RelatedSeoLinks from "../seo/RelatedSeoLinks";
 import ApproxPriceNote from "../ui/ApproxPriceNote";
 import { CALL_DRIVER_SERVICES, callDriverBookHref, callDriverFareLabel, mergeCallDriverServices } from "../../lib/callDriver";
@@ -20,7 +20,6 @@ import {
 } from "../../lib/cityCabPaths";
 import { resolveScopedCity } from "../../lib/cityShowcase";
 import { useSelectedCity } from "../../lib/useSelectedCity";
-import { CalendarCheck, IndianRupee, MapPin, ShieldCheck, Smartphone, UserRound } from "../icons/rscIcons";
 
 export default function CallDriverLanding({
   showSeoCopy = false,
@@ -75,137 +74,90 @@ export default function CallDriverLanding({
 
   return (
     <div className="bg-[#f4f6fa]">
-      <div className="section-shell pt-6 pb-1 sm:pt-8">
-        <h1 className="px-1 text-center text-lg font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-[1.75rem]">
+      <div className="section-shell pt-6 pb-1 sm:pt-8 sm:pl-20 xl:pl-6">
+        <h1 className="max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-[var(--cabzii-ink)] sm:text-[2rem]">
           {heading}
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-sm leading-relaxed text-slate-600">{lede}</p>
-        <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-sm leading-relaxed text-slate-600">{pageCopy.intro}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">{lede}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{pageCopy.intro}</p>
       </div>
 
-      <div className="section-shell grid gap-3 py-4 sm:gap-4 sm:py-5 sm:pl-20 lg:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)] lg:py-6 xl:pl-6">
-        <aside className="min-w-0 space-y-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
-            <h2 className="text-base font-bold text-slate-900">Choose a service</h2>
-            <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-[var(--cabzii-sky)] p-1" role="tablist" aria-label="Call Driver service">
-              {services.map((service) => {
-                const active = service.id === selected?.id;
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedId(service.id)}
-                    className={`min-h-11 rounded-xl px-1 py-2 text-center text-[12px] font-bold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 ${
-                      active ? "bg-[var(--cabzii-brand)] text-white" : "text-[var(--cabzii-brand)] hover:bg-white"
-                    }`}
-                  >
-                    {service.shortTitle || service.title}
-                  </button>
-                );
-              })}
-            </div>
-            {selected ? (
-              <div className="mt-4">
-                <p className="text-lg font-extrabold tracking-tight text-slate-900">{selected.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{selected.blurb}</p>
-                <p className="mt-3 text-sm font-extrabold text-slate-900">{callDriverFareLabel(selected)}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Driver for your own car in {cityName}. A driver is assigned after you confirm.
-                </p>
-                <Link
-                  href={callDriverBookHref(selected.id, { pickup: cityName })}
-                  className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-[15px] font-bold text-white hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2"
-                >
-                  {selected.cta || "Book now"}
-                </Link>
-              </div>
-            ) : null}
-          </div>
-          <div className="hidden lg:block">
-            <TaxiContactCard cityName={cityName} />
-          </div>
-        </aside>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:p-4">
-          <h2 className="px-1 text-base font-bold text-slate-900">Call Driver in {cityName}</h2>
-          <p className="mt-1 px-1 text-sm text-slate-600">You book the service. Cabzii assigns the driver.</p>
-          <ul className="mt-3 space-y-2">
+      <div className="section-shell grid gap-3 py-4 sm:gap-4 sm:py-5 sm:pl-20 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:py-6 xl:pl-6">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:p-5">
+          <h2 className="text-base font-bold text-slate-900">Choose a service</h2>
+          <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-[var(--cabzii-sky)] p-2 sm:grid-cols-6" role="tablist" aria-label="Call Driver service">
             {services.map((service) => {
               const active = service.id === selected?.id;
               return (
-                <li key={service.id}>
-                  <Link
-                    href={callDriverBookHref(service.id, { pickup: cityName })}
-                    onClick={() => setSelectedId(service.id)}
-                    aria-current={active ? "true" : undefined}
-                    className={`flex items-start gap-3 rounded-xl border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 ${
-                      active ? "border-[var(--cabzii-brand)] bg-[var(--cabzii-sky)]" : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                  >
-                    <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200">
-                      <CallDriverServiceIcon id={service.id} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-extrabold leading-snug text-slate-900">{service.title}</span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{service.blurb}</span>
-                      <span className="mt-1 block text-[12px] font-semibold text-slate-700">{callDriverFareLabel(service)}</span>
-                    </span>
-                    <span className="hidden shrink-0 self-center rounded-[10px] bg-[var(--cabzii-brand)] px-3 py-2 text-[13px] font-bold text-white sm:inline-flex">
-                      {service.cta || "Book now"}
-                    </span>
-                  </Link>
-                </li>
+                <button
+                  key={service.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedId(service.id)}
+                  className={`flex min-h-[5.25rem] flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-center text-[12px] font-bold leading-tight text-[var(--cabzii-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 ${
+                    active ? "bg-white shadow-[0_8px_18px_rgba(15,23,42,0.08)]" : "hover:bg-white/70"
+                  }`}
+                >
+                  <span className="flex h-14 w-14 items-center justify-center">
+                    <CallDriverServiceIcon id={service.id} className="h-14 w-14" />
+                  </span>
+                  {service.shortTitle || service.title}
+                </button>
               );
             })}
-          </ul>
+          </div>
+
+          {selected ? (
+            <div className="mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-4">
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--cabzii-sky)]">
+                  <CallDriverServiceIcon id={selected.id} className="h-16 w-16" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xl font-extrabold tracking-tight text-slate-900">{selected.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{selected.blurb}</p>
+                  <p className="mt-2 text-base font-extrabold text-slate-900">{callDriverFareLabel(selected)}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Driver for your own car in {cityName}. A driver is assigned after you confirm.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={callDriverBookHref(selected.id, { pickup: cityName })}
+                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-6 text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 sm:min-w-[9.5rem]"
+              >
+                {selected.cta || "Book now"}
+              </Link>
+            </div>
+          ) : null}
           <ApproxPriceNote />
         </div>
 
-        <div className="lg:hidden">
-          <TaxiContactCard cityName={cityName} />
-        </div>
+        <TaxiContactCard cityName={cityName} />
       </div>
 
-      <WhyGrid
-        title={`Why book a Call Driver in ${cityName}`}
-        items={[
-          {
-            icon: UserRound,
-            title: "Your own car",
-            body: "A professional driver for the car you already have. This is not a Cabzii taxi."
-          },
-          {
-            icon: IndianRupee,
-            title: "Fare before you confirm",
-            body: "The estimate is shown first. Monthly and corporate work is quoted from your schedule."
-          },
-          {
-            icon: CalendarCheck,
-            title: "Confirm, then assign",
-            body: "A driver is assigned after you confirm. You do not pick a named driver."
-          },
-          {
-            icon: MapPin,
-            title: "Local, outstation, airport",
-            body: `City hours, a highway day, or airport pickup and drop in ${cityName}, in your vehicle.`
-          },
-          {
-            icon: ShieldCheck,
-            title: "Cabzii assigns the driver",
-            body: "Drivers are managed by Cabzii. Named driver records stay off the public site."
-          },
-          {
-            icon: Smartphone,
-            title: "Book on this page",
-            body: "Choose a service and confirm. Call or WhatsApp if you need help. No separate app."
-          }
-        ]}
-      />
+      <section className="section-shell py-8 sm:py-10 sm:pl-20 xl:pl-6">
+        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Why book a Call Driver in {cityName}</h2>
+        <ul className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Your own car", "A professional driver for the car you already have. This is not a Cabzii taxi."],
+            ["Fare before you confirm", "The estimate is shown first. Monthly and corporate work is quoted from your schedule."],
+            ["Confirm, then assign", "A driver is assigned after you confirm. You do not pick a named driver."],
+            ["Local, outstation, airport", `City hours, a highway day, or airport pickup and drop in ${cityName}, in your vehicle.`],
+            ["Cabzii assigns the driver", "Drivers are managed by Cabzii. Named driver records stay off the public site."],
+            ["Book on this page", "Choose a service and confirm. Call or WhatsApp if you need help. No separate app."]
+          ].map(([title, body]) => (
+            <li key={title}>
+              <p className="text-sm font-bold text-slate-900">{title}</p>
+              <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-600">{body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {showSeoCopy ? (
-        <div className="section-shell space-y-8 py-8 text-sm leading-relaxed text-slate-700 sm:py-10">
+        <div className="section-shell space-y-8 py-8 text-sm leading-relaxed text-slate-700 sm:py-10 sm:pl-20 xl:pl-6">
           {(pageCopy.sections || []).map((section) =>
             section.heading || section.body ? (
               <section key={section.heading} className="max-w-3xl">
@@ -223,16 +175,16 @@ export default function CallDriverLanding({
       ) : null}
 
       {faqs.length ? (
-        <section className="section-shell py-8 sm:py-10">
-          <h2 className="text-center text-lg font-bold text-slate-900 sm:text-xl">Frequently asked questions</h2>
-          <p className="mt-1 text-center text-sm text-slate-600">Call Driver and acting driver in {cityName}.</p>
+        <section className="section-shell py-8 sm:py-10 sm:pl-20 xl:pl-6">
+          <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Frequently asked questions</h2>
+          <p className="mt-1 text-sm text-slate-600">Call Driver and acting driver in {cityName}.</p>
           <div className="mt-4">
             <CityCabFaqAccordion faqs={faqs} />
           </div>
         </section>
       ) : null}
 
-      <div className="section-shell pb-10">
+      <div className="section-shell pb-10 sm:pl-20 xl:pl-6">
         <LinkChips
           items={[
             { href: cityCabLandingPath(citySlug), label: `Cab booking in ${cityName}` },

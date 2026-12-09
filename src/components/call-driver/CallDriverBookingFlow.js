@@ -165,7 +165,10 @@ function FareBreakdown({ quote, serviceId }) {
     <>
       <p className={typo.label}>Estimated fare</p>
       <p className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{formatInrCurrency(quote.total)}</p>
-      <p className="mt-0.5 text-[11px] font-semibold text-slate-500">Pay now to confirm</p>
+      <p className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+        <img src="/images/services/wallet.png?v=3" alt="" className="h-10 w-10 object-contain" />
+        Pay in cash to the driver
+      </p>
       <ul className="mt-3 divide-y divide-slate-100 text-sm text-slate-600">
         {(quote.lines || []).map((line) => (
           <li key={line.label} className="flex justify-between gap-3 py-1.5">
@@ -559,7 +562,7 @@ export default function CallDriverBookingFlow() {
     return (
       <div className="section-shell py-12 text-center">
         <p className="text-sm text-slate-600">Select a Call Driver service to continue.</p>
-        <Link href="/call-driver" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-sm font-bold text-white">
+        <Link href="/call-driver" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-sm font-bold text-[var(--cabzii-ink)]">
           View Call Driver services
         </Link>
       </div>
@@ -1035,17 +1038,6 @@ export default function CallDriverBookingFlow() {
             <aside className="hidden lg:sticky lg:top-20 lg:block">
               <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
                 <FareBreakdown quote={displayQuote} serviceId={serviceId} />
-                {displayQuote && !displayQuote.quoteOnly ? (
-                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                    <span>
-                      <span className="block text-[14px] font-semibold text-slate-800">Pay now</span>
-                      <span className="text-[12px] text-slate-500">Pay rest to the driver</span>
-                    </span>
-                    <span className="text-[14px] font-bold text-slate-900">
-                      {formatInrCurrency(Math.round(Number(displayQuote.total || 0) * 0.5))}
-                    </span>
-                  </div>
-                ) : null}
                 {form.customerName || form.phone ? (
                   <p className="mt-3 text-[12px] text-slate-500">
                     {form.customerName || "Customer"} · {form.phone || "mobile"}
@@ -1061,7 +1053,7 @@ export default function CallDriverBookingFlow() {
                         type="button"
                         onClick={submitQuoteRequest}
                         disabled={submitting}
-                        className="flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-70"
+                        className="flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
                       >
                         {submitting ? "Sending…" : service.cta}
                       </button>
@@ -1069,7 +1061,7 @@ export default function CallDriverBookingFlow() {
                       <button
                         type="button"
                         onClick={goToCheckout}
-                        className="flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] text-[15px] font-bold text-white hover:brightness-110"
+                        className="flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]"
                       >
                         Book this service
                       </button>
@@ -1080,7 +1072,7 @@ export default function CallDriverBookingFlow() {
                     type="button"
                     disabled={quoting}
                     onClick={continueToQuote}
-                    className="mt-3 flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-70"
+                    className="mt-3 flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
                   >
                     {primaryLabel}
                   </button>
@@ -1089,7 +1081,7 @@ export default function CallDriverBookingFlow() {
                   {[
                     "A driver is assigned after you confirm",
                     "Driver for your own car — vehicle not supplied",
-                    "Pay now · balance at pickup"
+                    "Pay the full fare in cash to the driver"
                   ].map((line) => (
                     <li key={line} className="flex gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cabzii-brand)]" strokeWidth={2} aria-hidden />
@@ -1115,7 +1107,7 @@ export default function CallDriverBookingFlow() {
               type="button"
               disabled={quoting}
               onClick={continueToQuote}
-              className="flex min-h-12 flex-1 items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-[15px] font-bold text-white disabled:opacity-70"
+              className="flex min-h-12 flex-1 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)] disabled:opacity-70"
             >
               {quoting ? "Calculating…" : service.quoteOnly ? "Continue" : "See fare"}
             </button>
@@ -1130,12 +1122,12 @@ export default function CallDriverBookingFlow() {
                 type="button"
                 onClick={submitQuoteRequest}
                 disabled={submitting}
-                className="flex min-h-12 flex-[2] items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-[15px] font-bold text-white disabled:opacity-70"
+                className="flex min-h-12 flex-[2] items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)] disabled:opacity-70"
               >
                 {submitting ? "Sending…" : service.cta}
               </button>
             ) : (
-              <button type="button" onClick={goToCheckout} className="flex min-h-12 flex-[2] items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-[15px] font-bold text-white">
+              <button type="button" onClick={goToCheckout} className="flex min-h-12 flex-[2] items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)]">
                 Book · {formatInrCurrency(quote?.total || 0)}
               </button>
             )}

@@ -9,8 +9,8 @@
   --cabzii-sky: #e8efff;
   --cabzii-secondary: #128c4a;
   --cabzii-secondary-hover: #0f7a40;
-  --cabzii-cta: #ff7a1a;
-  --cabzii-cta-hover: #f06d0d;
+  --cabzii-cta: #ffc727;
+  --cabzii-cta-hover: #e6b000;
   --cabzii-red: #e5322d;
   --cabzii-orange: var(--cabzii-cta);
   --cabzii-accent: var(--cabzii-cta);
@@ -33,13 +33,13 @@
   --cabzii-shadow-hover: 0 16px 36px rgba(10, 22, 64, 0.12);
   --cabzii-shadow-widget: 0 20px 44px rgba(10, 22, 64, 0.16);
   --cabzii-gradient-brand: #1e40af;
-  --cabzii-gradient-cta: #ff7a1a;
+  --cabzii-gradient-cta: #ffc727;
   --cabzii-gradient-surface: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
   --cabzii-transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
   --cabzii-touch-min: 44px;
   --cabzii-home-header-h: 3.75rem;
   --cabzii-content-max: 80rem;
-  --emt-search-orange: #ff7a1a;
+  --emt-search-orange: #ffc727;
   /* Aliases used across travel UI components */
   --emt-primary: var(--cabzii-brand);
   --emt-primary-dark: var(--cabzii-brand-hover);
@@ -47,13 +47,13 @@
   --emt-accent: var(--cabzii-accent);
   --emt-bg-light: var(--cabzii-bg);
   /* EMT polish tokens — CTA prominence + card depth */
-  --emt-orange: #ff7a1a;
-  --emt-orange-hover: #f06d0d;
+  --emt-orange: #ffc727;
+  --emt-orange-hover: #e6b000;
   --emt-blue-dark: #1e40af;
   --emt-green: #128c4a;
   --emt-shadow-card: 0 8px 24px rgba(10, 22, 64, 0.08);
   --emt-shadow-hover: 0 16px 36px rgba(10, 22, 64, 0.12);
-  --emt-shadow-cta: 0 6px 18px rgba(255, 122, 26, 0.38);
+  --emt-shadow-cta: 0 6px 18px rgba(184, 132, 0, 0.28);
   --emt-radius-card: 16px;
   --emt-radius-input: 12px;
   --emt-transition: all 0.2s ease;
@@ -1153,11 +1153,12 @@ main h3,
   color: var(--cabzii-brand);
 }
 .emt-cab-mode-pill-active {
-  background: var(--cabzii-brand);
-  color: #fff;
+  background: var(--cabzii-cta);
+  color: var(--cabzii-ink);
 }
 .emt-cab-mode-pill-active:hover {
-  color: #fff;
+  background: var(--cabzii-cta-hover);
+  color: var(--cabzii-ink);
 }
 
 .emt-cab-search-card .emt-cab-type-bar {
@@ -1254,7 +1255,7 @@ main h3,
 .emt-cab-search-card .emt-quick-date-active {
   background: var(--cabzii-cta);
   border-color: var(--cabzii-cta);
-  color: #fff;
+  color: var(--cabzii-ink);
 }
 .emt-cab-search-card .emt-search-submit {
   width: calc(100% - 1.25rem);
@@ -1826,13 +1827,14 @@ main h3,
   opacity: 0.65;
 }
 .cabzii-btn-primary {
-  background: var(--cabzii-brand);
-  color: #fff;
+  background: var(--cabzii-cta);
+  color: var(--cabzii-ink) !important;
   box-shadow: none;
 }
 .cabzii-btn-primary:hover:not(:disabled) {
-  box-shadow: 0 6px 20px rgba(30, 64, 175, 0.35);
-  filter: brightness(1.03);
+  background: var(--cabzii-cta-hover);
+  box-shadow: none;
+  filter: none;
 }
 .cabzii-btn-primary:active:not(:disabled) {
   transform: scale(0.98);
@@ -1887,10 +1889,10 @@ main h3,
   font-weight: 700;
 }
 
-.cabzii-btn-cta {
+.cabzii-btn-cta,
+[class~="bg-[var(--cabzii-cta)]"] {
   background: var(--cabzii-cta);
-  color: var(--cabzii-ink);
-  box-shadow: none;
+  color: var(--cabzii-ink) !important;
 }
 .cabzii-btn-cta:hover:not(:disabled) {
   background: var(--cabzii-cta-hover);
@@ -2830,9 +2832,9 @@ main h3,
   color: var(--cabzii-brand);
 }
 .rdb-quick-active {
-  border-color: var(--cabzii-brand);
-  background: var(--cabzii-brand);
-  color: #fff;
+  border-color: var(--cabzii-cta);
+  background: var(--cabzii-cta);
+  color: var(--cabzii-ink);
 }
 .rdb-chip {
   border-radius: 9999px;
@@ -2845,9 +2847,9 @@ main h3,
   color: #334155;
 }
 .rdb-chip-active {
-  border-color: #d84e55;
-  background: #d84e55;
-  color: #fff;
+  border-color: var(--cabzii-cta);
+  background: var(--cabzii-cta);
+  color: var(--cabzii-ink);
 }
 .rdb-card {
   overflow: hidden;
@@ -2865,14 +2867,14 @@ main h3,
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: var(--cabzii-brand);
+  background: var(--cabzii-cta);
   padding: 0.6rem 1.15rem;
   font-size: 0.8125rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--cabzii-ink);
 }
 .rdb-select-btn:hover {
-  background: var(--cabzii-brand-hover);
+  background: var(--cabzii-cta-hover);
 }
 .rdb-primo {
   display: inline-flex;

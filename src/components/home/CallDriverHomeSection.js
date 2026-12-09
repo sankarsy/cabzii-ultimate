@@ -49,8 +49,8 @@ export default function CallDriverHomeSection({ services: servicesProp }) {
                 href={callDriverBookHref(service.id)}
                 className="flex items-center gap-3 px-3 py-3 hover:bg-[#f4f6fa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--cabzii-brand)] sm:px-4"
               >
-                <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--cabzii-sky)]">
-                  <CallDriverServiceIcon id={service.id} />
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--cabzii-sky)]">
+                  <CallDriverServiceIcon id={service.id} className="h-14 w-14" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-extrabold leading-snug text-slate-900">
@@ -59,7 +59,7 @@ export default function CallDriverHomeSection({ services: servicesProp }) {
                   <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{service.blurb}</span>
                   <span className="mt-1 block text-[12px] font-semibold text-slate-800">{rowFare(service)}</span>
                 </span>
-                <span className="shrink-0 rounded-[10px] bg-[var(--cabzii-brand)] px-3 py-2 text-[13px] font-bold text-white">
+                <span className="shrink-0 rounded-[10px] bg-[var(--cabzii-cta)] px-3 py-2 text-[13px] font-bold text-[var(--cabzii-ink)]">
                   {service.quoteOnly ? "Quote" : "Book"}
                 </span>
               </Link>

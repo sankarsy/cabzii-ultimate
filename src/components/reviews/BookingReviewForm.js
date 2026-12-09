@@ -124,7 +124,7 @@ export default function BookingReviewForm({ booking }) {
         type="button"
         onClick={submit}
         disabled={saving}
-        className="cabzii-tap mt-2 rounded-lg bg-[var(--cabzii-brand)] px-4 py-2 text-xs font-bold text-white transition hover:bg-[var(--cabzii-brand-hover)] disabled:opacity-60"
+        className="cabzii-tap mt-2 rounded-lg bg-[var(--cabzii-cta)] px-4 py-2 text-xs font-bold text-[var(--cabzii-ink)] transition hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-60"
       >
         {saving ? "Submitting…" : "Submit review"}
       </button>

@@ -17,7 +17,9 @@ export function cabIllustrationKey(cab = {}) {
     .join(" ")
     .toLowerCase();
 
-  if (/tempo|traveller|urbania|mini\s*bus|\bvan\b|coach|12\s*seater|17\s*seater/.test(blob)) return "van";
+  if (/urbania/.test(blob)) return "urbania";
+  if (/\bbus\b|coach/.test(blob) && !/tempo|traveller/.test(blob)) return "bus";
+  if (/tempo|traveller|\bvan\b|12\s*seater|17\s*seater/.test(blob)) return "van";
   if (/innova|crysta|hycross/.test(blob)) return "innova";
   if (/ertiga|carens|rumion|xl6|\bmpv\b|\bmuv\b/.test(blob)) return "mpv";
   if (
@@ -28,18 +30,10 @@ export function cabIllustrationKey(cab = {}) {
   }
   if (/\bpremium\b|\bciaz\b|\bverna\b/.test(blob)) return "premium";
   const bucket = cabTypeBucket(cab);
-  if (bucket === "Bus" || bucket === "Van") return "van";
+  if (bucket === "Bus") return "bus";
+  if (bucket === "Van") return "van";
   if (bucket === "MPV") return "mpv";
   if (bucket === "Hatchback") return "hatch";
-  if (bucket === "SUV") return /innova|crysta/i.test(blob) ? "innova" : "mpv";
+  if (bucket === "SUV") return /innova|crysta/i.test(blob) ? "innova" : "suv";
   return "sedan";
 }
-
-export const CAB_ILLUSTRATION_TONE = {
-  hatch: "#F4F7FB",
-  sedan: "#1E40AF",
-  premium: "#C5CEDA",
-  mpv: "#F7F8FA",
-  innova: "#8E98AA",
-  van: "#F4F7FB"
-};

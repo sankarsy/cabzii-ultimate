@@ -153,7 +153,7 @@ export function buildDriverPaymentSearchParams(driverId, selection) {
     listPrice: String(selection.listPrice ?? selection.baseFare ?? 0),
     discountPct: String(selection.discountPct ?? 0),
     discountAmount: String(selection.discountAmount ?? 0),
-    payMode: "advance"
+    payMode: "full"
   });
   if (selection.packageId) q.set("packageId", selection.packageId);
   if (selection.packageLabel) q.set("package", selection.packageLabel);

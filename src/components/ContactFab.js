@@ -46,8 +46,8 @@ export default function ContactFab() {
     >
       <a
         href={telUrl(phone)}
-        className="cabzii-tap inline-flex h-12 w-12 items-center justify-center rounded-xl text-white shadow-[0_4px_20px_rgba(30,64,175,0.35)] transition hover:scale-105 hover:shadow-[0_6px_24px_rgba(30,64,175,0.45)]"
-        style={{ background: "var(--cabzii-gradient-brand)" }}
+        className="cabzii-tap inline-flex h-12 w-12 items-center justify-center rounded-xl text-[var(--cabzii-ink)] shadow-[0_4px_20px_rgba(10,22,64,0.16)] transition hover:scale-105"
+        style={{ background: "var(--cabzii-cta)" }}
         aria-label="Call Cabzii to book a cab"
         title="Call us"
         onClick={() => trackLead("phone", { source_page: pathname, cta_location: "contact_fab" })}

@@ -424,7 +424,7 @@ export default function CabziiChatbot() {
           ref={launcherRef}
           type="button"
           onClick={handleOpen}
-          className={`cabzii-chat-launcher cabzii-tap fixed z-[60] ${mobileBottomClass} right-4 hidden h-14 w-14 items-center justify-center rounded-full border-0 bg-transparent p-0 shadow-[0_8px_28px_rgba(0,86,210,0.35)] transition hover:scale-[1.05] sm:right-5 sm:flex sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-3 sm:text-white sm:shadow-[0_8px_32px_rgba(0,86,210,0.4)] sm:[background:var(--cabzii-gradient-brand)]`}
+          className={`cabzii-chat-launcher cabzii-tap fixed z-[60] ${mobileBottomClass} right-4 hidden h-14 w-14 items-center justify-center rounded-full border-0 bg-transparent p-0 shadow-[0_8px_28px_rgba(10,22,64,0.16)] transition hover:scale-[1.05] sm:right-5 sm:flex sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-3 sm:text-[var(--cabzii-ink)] sm:shadow-[0_8px_32px_rgba(10,22,64,0.16)] sm:[background:var(--cabzii-cta)]`}
           aria-label="Chat with Zii, Cabzii AI assistant"
         >
           <ZiiAvatar className="h-14 w-14 sm:hidden" />
@@ -463,8 +463,8 @@ export default function CabziiChatbot() {
               <button
                 type="button"
                 onClick={startConversationalOnboarding}
-                className="cabzii-tap mt-6 w-full max-w-[14rem] rounded-full py-3 text-sm font-bold text-white shadow-[0_4px_16px_rgba(0,86,210,0.35)] transition hover:brightness-105"
-                style={{ background: "var(--cabzii-gradient-brand)" }}
+                className="cabzii-tap mt-6 w-full max-w-[14rem] rounded-full py-3 text-sm font-bold text-[var(--cabzii-ink)] transition hover:brightness-105"
+                style={{ background: "var(--cabzii-cta)" }}
               >
                 Get instant quote
               </button>
@@ -557,8 +557,8 @@ export default function CabziiChatbot() {
                 <button
                   type="submit"
                   disabled={!input.trim() || typing || submittingLead}
-                  className="cabzii-tap flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white disabled:opacity-40"
-                  style={{ background: "var(--cabzii-gradient-brand)" }}
+                  className="cabzii-tap flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--cabzii-ink)] disabled:opacity-40"
+                  style={{ background: "var(--cabzii-cta)" }}
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" strokeWidth={2} />

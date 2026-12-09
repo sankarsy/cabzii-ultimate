@@ -81,7 +81,7 @@ export default function EmtBusCard({ trip, searchQuery }) {
 
         <div className="flex flex-col items-stretch gap-2 lg:items-end">
           <p className="text-lg font-extrabold text-slate-900">From {formatINR(fromPrice)}</p>
-          <Link href={seatsHref} onClick={goToSeats} className="rounded-lg bg-[#d84e55] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#c03940]">
+          <Link href={seatsHref} onClick={goToSeats} className="rounded-lg bg-[var(--cabzii-cta)] px-4 py-2 text-center text-sm font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]">
             Select Seats
           </Link>
           <span className={`rounded border px-2 py-0.5 text-center text-[11px] font-bold ${low ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>

@@ -83,7 +83,7 @@ export function buildCabTypes(cityName) {
       fareLabel: `From ${inr(busFrom)} · outstation`,
       capacity: `${BUS?.seats || 21} seats`,
       luggage: "Luggage hold",
-      iconKey: "van",
+      iconKey: "bus",
       imageAlt: `Mini bus hire in ${cityName}`
     }
   ];

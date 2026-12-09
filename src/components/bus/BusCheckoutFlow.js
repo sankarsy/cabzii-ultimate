@@ -345,17 +345,17 @@ export default function BusCheckoutFlow({ trip, searchParams, backHref }) {
             </p>
           </div>
           {step === "seats" ? (
-            <button type="button" disabled={!selected.length} onClick={goStops} className="rounded-full bg-[#d84e55] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!selected.length} onClick={goStops} className="rounded-full bg-[var(--cabzii-cta)] px-5 py-2.5 text-sm font-bold text-[var(--cabzii-ink)] disabled:opacity-40">
               Select boarding & dropping points
             </button>
           ) : null}
           {step === "stops" ? (
-            <button type="button" disabled={!boarding || !dropping} onClick={goPassenger} className="rounded-full bg-[#d84e55] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!boarding || !dropping} onClick={goPassenger} className="rounded-full bg-[var(--cabzii-cta)] px-5 py-2.5 text-sm font-bold text-[var(--cabzii-ink)] disabled:opacity-40">
               Fill passenger details
             </button>
           ) : null}
           {step === "passenger" ? (
-            <button type="button" disabled={!name.trim() || !phone.trim()} onClick={payNow} className="rounded-full bg-[#d84e55] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!name.trim() || !phone.trim()} onClick={payNow} className="rounded-full bg-[var(--cabzii-cta)] px-5 py-2.5 text-sm font-bold text-[var(--cabzii-ink)] disabled:opacity-40">
               Proceed to pay
             </button>
           ) : null}

@@ -120,7 +120,7 @@ export default function PaymentMethodSheet({ open, onClose, total, method, onSel
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-xl bg-[var(--cabzii-brand)] py-3.5 text-sm font-bold text-white transition hover:bg-[var(--cabzii-brand-hover)]"
+          className="w-full rounded-xl bg-[var(--cabzii-cta)] py-3.5 text-sm font-bold text-[var(--cabzii-ink)] transition hover:bg-[var(--cabzii-cta-hover)]"
         >
           Done
         </button>

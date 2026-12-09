@@ -73,7 +73,7 @@ export default function CatalogVehicleCard({
           <div className={`mt-auto flex items-end justify-between gap-2 border-t border-slate-100 ${compact ? "pt-2.5" : "gap-3 pt-3"}`}>
             <MmtCardPriceBlock {...priceBlockProps} compact />
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-[10px] bg-[var(--cabzii-brand)] font-bold text-white ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-[10px] bg-[var(--cabzii-cta)] font-bold text-[var(--cabzii-ink)] ${
                 compact ? "px-2.5 py-1.5 text-[12px] sm:px-3 sm:text-[13px]" : "px-3.5 py-2 text-[13px]"
               }`}
             >

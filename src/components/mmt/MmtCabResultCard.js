@@ -220,7 +220,7 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
               </p>
             </>
           )}
-          <span className="inline-flex min-h-11 min-w-[7.5rem] items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 py-2 text-[12px] font-bold tracking-wide text-white sm:min-w-[9.5rem] sm:px-5 sm:py-2.5 sm:text-[13px]">
+          <span className="inline-flex min-h-11 min-w-[7.5rem] items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 py-2 text-[12px] font-bold tracking-wide text-[var(--cabzii-ink)] sm:min-w-[9.5rem] sm:px-5 sm:py-2.5 sm:text-[13px]">
             Select Cab
           </span>
         </div>

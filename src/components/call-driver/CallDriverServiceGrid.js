@@ -47,7 +47,7 @@ export default function CallDriverServiceGrid({ services = [], pickup = "" }) {
               </p>
               <Link
                 href={callDriverBookHref(selected.id, { pickup: cityName })}
-                className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-[var(--cabzii-brand)] px-4 text-[15px] font-bold text-white hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2"
+                className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-cta)] focus-visible:ring-offset-2"
               >
                 {selected.cta || "Book now"}
               </Link>
@@ -72,15 +72,15 @@ export default function CallDriverServiceGrid({ services = [], pickup = "" }) {
                     active ? "border-[var(--cabzii-brand)] bg-[var(--cabzii-sky)]" : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
-                  <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200">
-                    <CallDriverServiceIcon id={service.id} />
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--cabzii-sky)]">
+                    <CallDriverServiceIcon id={service.id} className="h-14 w-14" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-extrabold leading-snug text-slate-900">{service.title}</span>
                     <span className="mt-0.5 block text-[13px] leading-snug text-slate-600">{service.blurb}</span>
                     <span className="mt-1 block text-[12px] font-semibold text-slate-700">{callDriverFareLabel(service)}</span>
                   </span>
-                  <span className="hidden shrink-0 self-center rounded-[10px] bg-[var(--cabzii-brand)] px-3 py-2 text-[13px] font-bold text-white sm:inline-flex">
+                  <span className="hidden shrink-0 self-center rounded-[10px] bg-[var(--cabzii-cta)] px-3 py-2 text-[13px] font-bold text-[var(--cabzii-ink)] sm:inline-flex">
                     {service.cta || "Book now"}
                   </span>
                 </Link>

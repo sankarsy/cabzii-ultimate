@@ -26,7 +26,7 @@ function ConfirmationContent() {
         <button type="button" className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold">
           Download ticket
         </button>
-        <Link href="/my-bookings" className="rounded-full bg-[var(--emt-primary)] px-5 py-2 text-sm font-bold text-white">
+        <Link href="/my-bookings" className="rounded-full bg-[var(--cabzii-cta)] px-5 py-2 text-sm font-bold text-[var(--cabzii-ink)]">
           My bookings
         </Link>
         <Link href="/" className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold">

@@ -2,7 +2,6 @@
  * Light Lucide icons for trust badges, offer cards, and search fields.
  */
 import {
-  Car,
   CircleUser,
   MapPin,
   Plane,
@@ -45,12 +44,18 @@ export function getTrustIcon(iconKey) {
   return TRUST_ICONS[iconKey] || TRUST_ICONS.verified;
 }
 
-/** Exclusive offers carousel */
+function artIcon(src) {
+  return function ArtIcon({ className = "h-8 w-8" }) {
+    return <img src={src} alt="" className={`${className} object-contain`} />;
+  };
+}
+
+/** Service and route cards. Illustrations match the trip, not a generic symbol. */
 export const OFFER_ICONS = {
-  car: wrapLucide(Car),
-  route: wrapLucide(Route),
-  airport: wrapLucide(Plane),
-  driver: wrapLucide(CircleUser)
+  car: artIcon("/images/services/cab.png?v=4"),
+  route: artIcon("/images/services/outstation.png?v=4"),
+  airport: artIcon("/images/services/airport.png?v=4"),
+  driver: artIcon("/images/services/driver.png?v=4")
 };
 
 export function getOfferIcon(iconKey) {

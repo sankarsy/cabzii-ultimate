@@ -56,10 +56,6 @@ export default function CabReviewBooking({
     setLoggedIn(isLoggedIn());
   }, []);
 
-  useEffect(() => {
-    if (payMode !== "advance") onPayMode?.("advance");
-  }, [payMode, onPayMode]);
-
   const vehicleName = getCabVehicleName(cab);
   const seats = inferPassengerSeats(cab);
   const km = Number(fare?.distanceKm || trip?.distanceKm) || 0;
@@ -288,9 +284,7 @@ export default function CabReviewBooking({
               </p>
             ) : null}
             <div className="hidden p-3 lg:block">
-              <p className="mb-2 text-center text-[11px] text-slate-500">
-                Pay {formatInrCurrency(payable)} now. Balance in cash at pickup.
-              </p>
+              <p className="mb-2 text-center text-[11px] text-slate-500">Pay the full fare in cash.</p>
               <button
                 type="button"
                 disabled={submitting}
@@ -308,9 +302,7 @@ export default function CabReviewBooking({
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-extrabold leading-none text-slate-900">{formatInrCurrency(netTotal)}</p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Pay {formatInrCurrency(payable)} now
-            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Pay in cash</p>
           </div>
           <button
             type="button"

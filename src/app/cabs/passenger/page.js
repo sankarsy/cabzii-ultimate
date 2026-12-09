@@ -40,7 +40,7 @@ function PassengerContent() {
   const [email, setEmail] = useState("");
   const [pickup, setPickup] = useState("");
   const [coupon, setCoupon] = useState("");
-  const [payMode, setPayMode] = useState("advance");
+  const [payMode, setPayMode] = useState("full");
   const [autoContinue, setAutoContinue] = useState(false);
 
   useEffect(() => {
@@ -96,7 +96,7 @@ function PassengerContent() {
   const discount = fare.discountPct;
   const couponOff = couponDiscountAmount(coupon, fare.total, trip);
   const netTotal = Math.max(0, Number(fare.total) - couponOff);
-  const payable = payMode === "full" ? netTotal : Math.round(netTotal * 0.5);
+  const payable = netTotal;
 
   async function handleContinue() {
     setError("");
@@ -180,7 +180,7 @@ function PassengerContent() {
       payParams.set("listPrice", String(listPrice));
       payParams.set("discountPct", String(discount));
       payParams.set("discountAmount", String(Math.max(0, listPrice - fare.total)));
-      payParams.set("payMode", "advance");
+      payParams.set("payMode", "full");
       if (coupon) payParams.set("coupon", coupon);
       appendTripCoords(payParams, trip);
 

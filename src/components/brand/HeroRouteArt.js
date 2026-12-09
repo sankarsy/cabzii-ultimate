@@ -32,17 +32,7 @@ export default function HeroRouteArt() {
         </text>
       </g>
       <g>
-        <g transform="translate(-30 -46) scale(0.55)">
-          <path d="M12 56V28c0-8 6-12 14-12h36l16 16h18c6 2 10 8 8 16v8H12z" fill="#ffffff" />
-          <path d="M22 42V22h28v20z" fill="#7EAEDE" />
-          <path d="M54 22h12l14 16H54z" fill="#A9C8F0" />
-          <path d="M16 36h6v3H16z" fill="#E23B32" />
-          <path d="M90 34h8v3H90z" fill="#F7F9FC" />
-          <circle cx="32" cy="52" r="8" fill="#141820" />
-          <circle cx="32" cy="52" r="3.2" fill="#d7dee9" />
-          <circle cx="78" cy="52" r="8" fill="#141820" />
-          <circle cx="78" cy="52" r="3.2" fill="#d7dee9" />
-        </g>
+        <image href="/images/fleet/hatchback.png?v=2" x="-52" y="-46" width="104" height="40" />
         <animateMotion dur="4s" fill="freeze" rotate="0" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1">
           <mpath href="#hero-route-path" />
         </animateMotion>

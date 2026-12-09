@@ -28,12 +28,12 @@ export default function ShowcaseCard({ card: o, section = "offers", layout = "ca
     >
       <div className="relative flex min-h-[6.75rem] flex-col bg-[var(--cabzii-sky)] p-3.5 sm:p-4">
         <span
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[var(--cabzii-brand)] ring-1 ring-[var(--cabzii-border)]"
+          className="absolute right-3 top-3 flex h-14 w-14 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-[var(--cabzii-border)]"
           aria-hidden="true"
         >
-          <OfferIcon className="h-[1.35rem] w-[1.35rem]" />
+          <OfferIcon className="h-full w-full" />
         </span>
-        <div className="relative pr-12">
+        <div className="relative pr-16">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--cabzii-brand)]">{o.tag}</span>
           <h3 className="home-showcase-title mt-1 text-base font-bold leading-snug text-[var(--cabzii-ink)]">{o.title}</h3>
         </div>
@@ -63,7 +63,7 @@ export default function ShowcaseCard({ card: o, section = "offers", layout = "ca
           ) : (
             <span className="min-w-0 flex-1" />
           )}
-          <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[10px] bg-[var(--cabzii-brand)] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-white">
+          <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[10px] bg-[var(--cabzii-cta)] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-[var(--cabzii-ink)]">
             BOOK NOW
             <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
               →

@@ -223,9 +223,9 @@ export default function ServiceLandingPage({
         title={`More ${city.name} pages`}
       />
 
-      <section className="cabzii-seo-block rounded-xl bg-[var(--cabzii-cta)] p-3.5 text-white sm:p-4">
-        <h2 className="!text-white text-sm font-bold sm:text-base">Ready to book {service.name.toLowerCase()}?</h2>
-        <p className="mt-1 text-[11px] text-orange-50 sm:text-xs">
+      <section className="cabzii-seo-block rounded-xl bg-[var(--cabzii-cta)] p-3.5 text-[var(--cabzii-ink)] sm:p-4">
+        <h2 className="text-sm font-bold text-[var(--cabzii-ink)] sm:text-base">Ready to book {service.name.toLowerCase()}?</h2>
+        <p className="mt-1 text-[11px] text-[var(--cabzii-ink)] sm:text-xs">
           Compare vendors, see fare upfront and confirm in minutes — no app download required.
         </p>
         <Link

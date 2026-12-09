@@ -254,7 +254,7 @@ export default function CabResultsSearchSheet({ open, onClose, search }) {
           type="button"
           onClick={submit}
           disabled={search.searching}
-          className="mt-5 h-12 w-full rounded-xl bg-[var(--cabzii-brand)] text-[15px] font-extrabold uppercase tracking-wide text-white hover:bg-[var(--cabzii-brand-hover)] disabled:opacity-70"
+          className="mt-5 h-12 w-full rounded-xl bg-[var(--cabzii-cta)] text-[15px] font-extrabold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
         >
           {search.searching ? "…" : "Search"}
         </button>

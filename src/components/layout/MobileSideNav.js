@@ -226,7 +226,7 @@ export default function MobileSideNav({
               <Link
                 href="/login"
                 onClick={onClose}
-                className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--cabzii-brand)] text-[15px] font-bold text-white"
+                className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)]"
               >
                 <LogIn className="h-4 w-4" strokeWidth={2} aria-hidden />
                 Login

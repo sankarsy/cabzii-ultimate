@@ -293,7 +293,7 @@ export default function CityCabBookingWidget({
 
       <button
         type="submit"
-        className="mt-3 min-h-11 w-full rounded-xl bg-[#0b1b3a] px-4 text-sm font-bold text-white hover:bg-[#152a52]"
+        className="mt-3 min-h-11 w-full rounded-xl bg-[var(--cabzii-cta)] px-4 text-sm font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]"
       >
         Search cabs
       </button>

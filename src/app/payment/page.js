@@ -77,9 +77,8 @@ export default function PaymentPage({ searchParams }) {
   const couponDiscount = couponDiscountAmount(appliedCoupon, baseFare, couponTrip);
   const totalBeforeCoupon = totalParam > 0 ? totalParam : baseFare + taxes;
   const netAfterCoupon = Math.max(0, totalBeforeCoupon - couponDiscount);
-  const isVehicleBooking = type === "cab" || type === "driver";
-  const payMode = isVehicleBooking ? "advance" : firstParam(searchParams?.payMode);
-  const total = payMode === "advance" ? Math.round(netAfterCoupon * 0.5) : netAfterCoupon;
+  const payMode = "full";
+  const total = netAfterCoupon;
   const listPrice = Number(searchParams?.listPrice ?? baseFare);
   const discountPct = Number(searchParams?.discountPct ?? 0);
   const discountAmount = Number(searchParams?.discountAmount ?? Math.max(0, listPrice - baseFare));
@@ -334,9 +333,9 @@ export default function PaymentPage({ searchParams }) {
       const balance = Number(data?.data?.balanceAmount);
       setConfirmedFare({
         tripTotal: Number.isFinite(tripTotal) ? tripTotal : null,
-        advance: Number.isFinite(advance) ? advance : Number.isFinite(tripTotal) ? Math.round(tripTotal * 0.5) : null,
+        advance: Number.isFinite(advance) ? advance : Number.isFinite(tripTotal) ? tripTotal : null,
         balance: Number.isFinite(balance) ? balance : null,
-        payMode: data?.data?.payMode || (isVehicleBooking ? "advance" : "full")
+        payMode: data?.data?.payMode || "full"
       });
       clearCheckoutDraft();
       trackEvent("booking_completed", {
@@ -487,20 +486,13 @@ export default function PaymentPage({ searchParams }) {
               {confirmedFare?.tripTotal != null ? (
                 <div className="mt-2 space-y-0.5">
                   <p>Trip total: ₹{confirmedFare.tripTotal.toLocaleString("en-IN")}</p>
-                  {confirmedFare.payMode === "advance" && confirmedFare.advance != null ? (
-                    <>
-                      <p>Pay now: ₹{confirmedFare.advance.toLocaleString("en-IN")}</p>
-                      <p>Balance at pickup (cash): ₹{(confirmedFare.balance ?? confirmedFare.tripTotal - confirmedFare.advance).toLocaleString("en-IN")}</p>
-                    </>
-                  ) : (
-                    <p>Amount payable: ₹{confirmedFare.tripTotal.toLocaleString("en-IN")}</p>
-                  )}
+                  <p>Pay in cash: ₹{confirmedFare.tripTotal.toLocaleString("en-IN")}</p>
                 </div>
               ) : null}
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="mt-3 rounded-lg bg-[var(--cabzii-brand)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--cabzii-brand-hover)]"
+                className="mt-3 rounded-lg bg-[var(--cabzii-cta)] px-4 py-2 text-xs font-semibold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]"
               >
                 Back to home
               </button>

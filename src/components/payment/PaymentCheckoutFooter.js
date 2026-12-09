@@ -67,7 +67,7 @@ export default function PaymentCheckoutFooter({
           type="button"
           disabled={submitting}
           onClick={onConfirm}
-          className="mt-2 w-full rounded-full bg-[var(--cabzii-brand)] py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[var(--cabzii-brand-hover)] disabled:opacity-60"
+          className="mt-2 w-full rounded-full bg-[var(--cabzii-cta)] py-3.5 text-base font-bold text-[var(--cabzii-ink)] shadow-sm transition hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-60"
         >
           {ctaLabel}
         </button>
