@@ -13,7 +13,7 @@ const CITY_DISTANCE_FROM_CHENNAI = {
   tirupati: { km: 135, duration: "3–4 hours", sedan: 3200, suv: 4200 },
   vellore: { km: 140, duration: "3 hours", sedan: 2600, suv: 3600 },
   salem: { km: 340, duration: "5–6 hours", sedan: 4300, suv: 5900 },
-  madurai: { km: 460, duration: "7–8 hours", sedan: 6000, suv: 8000 },
+  madurai: { km: 456, duration: "7–8 hours", sedan: 6840, suv: 8664 },
   trichy: { km: 330, duration: "5–6 hours", sedan: 4200, suv: 5800 },
   kodaikanal: { km: 520, duration: "9–10 hours", sedan: 6800, suv: 8800 },
   erode: { km: 400, duration: "6–7 hours", sedan: 4800, suv: 6600 },

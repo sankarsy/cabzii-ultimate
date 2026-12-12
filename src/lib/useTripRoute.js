@@ -29,21 +29,6 @@ export function useTripRoute(trip) {
       return undefined;
     }
 
-    if (next.distanceKm && hasRouteEndpoints(next)) {
-      setRoute({
-        distanceKm: next.distanceKm,
-        durationMin: next.durationMin,
-        fromLat: next.fromLat,
-        fromLng: next.fromLng,
-        toLat: next.toLat,
-        toLng: next.toLng,
-        geometry: null,
-        cached: true
-      });
-      setError("");
-      return undefined;
-    }
-
     let cancelled = false;
     const params = new URLSearchParams();
     if (hasRouteEndpoints(next)) {
@@ -89,9 +74,7 @@ export function useTripRoute(trip) {
     trip?.fromLat,
     trip?.fromLng,
     trip?.toLat,
-    trip?.toLng,
-    trip?.distanceKm,
-    trip?.durationMin
+    trip?.toLng
   ]);
 
   return { route, loading, error };

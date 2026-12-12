@@ -98,8 +98,9 @@ export function getCabDisplaySubtitle(cab = {}, trip) {
 /** Package / fare line for result cards & checkout sidebar. */
 export function getCabPackageLine(cab, trip, { slab, fare } = {}) {
   if (fare?.usesDistance) {
-    const rt = trip?.roundTrip ? " · Round trip" : "";
-    return `₹${fare.perKmRate}/km · ${fare.distanceKm || "?"} km${rt}`;
+    if (fare.fareNote) return fare.fareNote;
+    const km = Number(fare.billedKm) > 0 ? fare.billedKm : fare.distanceKm;
+    return `₹${fare.perKmRate}/km · ${km || "?"} km`;
   }
   const service = tripServiceLabel(trip);
   if (service && slab?.label) return `${service} · ${slab.label}`;

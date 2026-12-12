@@ -1,30 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin } from "../icons/rscIcons";
 import MmtCabResults from "../mmt/MmtCabResults";
 import MmtDriverResultCard from "../mmt/MmtDriverResultCard";
 import MmtCabSearchWidget from "../mmt/MmtCabSearchWidget";
 import MmtDriverSearchWidget from "../mmt/MmtDriverSearchWidget";
 
-function formatPrice(n) {
-  const v = Number(n);
-  if (!Number.isFinite(v) || v <= 0) return null;
-  return `₹${v.toLocaleString("en-IN")}`;
-}
-
 /**
- * Compact booking block for SEO service/route pages.
- * Cab list uses the same filters + horizontal row cards as /cabs/results.
+ * Booking block for service pages. Uses the same search card as the homepage.
  */
 export default function SeoTripBookingSection({
   title,
   pickup,
-  drop,
-  priceFrom,
-  priceLabel,
-  distance,
-  duration,
   cabSearchHref,
   driverSearchHref,
   cabs = [],
@@ -38,9 +25,6 @@ export default function SeoTripBookingSection({
   /** Lock search widget to one trip type on SEO pages (e.g. ["outstation"]). */
   allowedTripTypes = null
 }) {
-  const priceText = priceLabel || formatPrice(priceFrom);
-  const hasDrop = Boolean(String(drop || "").trim());
-  const meta = [distance, duration].filter(Boolean).join(" · ");
   const showDrivers = showDriverCta || showDriverWidget;
   const catalogMode = !trip?.to;
   const lockedTypes =
@@ -51,45 +35,22 @@ export default function SeoTripBookingSection({
         : null;
 
   return (
-    <section className="mt-3 space-y-3 sm:mt-4" aria-label={title || "Book online"}>
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-slate-100 px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs">
-          <p className="inline-flex min-w-0 items-center gap-1 font-semibold text-slate-800">
-            <MapPin className="h-3 w-3 shrink-0 text-emerald-500" strokeWidth={2} />
-            <span className="truncate">{pickup || "Pickup"}</span>
-          </p>
-          <span className="text-slate-300" aria-hidden>
-            →
-          </span>
-          <p className="inline-flex min-w-0 items-center gap-1 font-semibold text-slate-800">
-            <MapPin className="h-3 w-3 shrink-0 text-rose-400" strokeWidth={2} />
-            <span className="truncate">{hasDrop ? drop : "Drop"}</span>
-          </p>
-          {priceText ? (
-            <p className="ml-auto text-xs font-bold text-slate-900 sm:text-sm">
-              {priceText}
-              {meta ? <span className="ml-1 text-[10px] font-normal text-slate-500">{meta}</span> : null}
-            </p>
-          ) : null}
+    <section className="cabzii-seo-search mt-5 space-y-4" aria-label={title || "Book online"}>
+      {showCabWidget ? (
+        <div className="emt-hero-search-slot">
+          <MmtCabSearchWidget
+            defaultCity={widgetDefaultCity || pickup}
+            initialTrip={widgetInitialTrip || trip}
+            allowedTripTypes={lockedTypes}
+            emtLayout
+            heroMode
+          />
         </div>
+      ) : null}
 
-        {showCabWidget ? (
-          <div className="bg-slate-50/70 p-2 sm:p-2.5">
-            <MmtCabSearchWidget
-              defaultCity={widgetDefaultCity || pickup}
-              initialTrip={widgetInitialTrip || trip}
-              allowedTripTypes={lockedTypes}
-              compact
-            />
-          </div>
-        ) : null}
-
-        {showDriverWidget ? (
-          <div className="border-t border-slate-100 bg-slate-50/70 p-2 sm:p-2.5">
-            <MmtDriverSearchWidget defaultCity={widgetDefaultCity || pickup} initialTrip={widgetInitialTrip || trip} compact />
-          </div>
-        ) : null}
-      </div>
+      {showDriverWidget ? (
+        <MmtDriverSearchWidget defaultCity={widgetDefaultCity || pickup} initialTrip={widgetInitialTrip || trip} compact />
+      ) : null}
 
       {cabs?.length ? (
         <div>

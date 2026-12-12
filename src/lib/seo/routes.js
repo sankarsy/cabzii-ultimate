@@ -44,10 +44,10 @@ const MANUAL_ROUTES = [
     slug: "chennai-to-madurai-cab",
     from: "chennai",
     to: "madurai",
-    distance: "460 km",
+    distance: "456 km",
     duration: "7–8 hours",
-    sedanFrom: 6999,
-    suvFrom: 9299
+    sedanFrom: 6840,
+    suvFrom: 8664
   },
   {
     slug: "bengaluru-to-mysore-cab",
@@ -206,10 +206,10 @@ const MANUAL_ROUTES = [
     slug: "madurai-to-chennai-cab",
     from: "madurai",
     to: "chennai",
-    distance: "460 km",
+    distance: "456 km",
     duration: "7–8 hours",
-    sedanFrom: 6000,
-    suvFrom: 8000
+    sedanFrom: 6840,
+    suvFrom: 8664
   },
   {
     slug: "madurai-to-trichy-cab",

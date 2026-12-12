@@ -50,9 +50,7 @@ export default function PaymentBreakdown({
   const total = payable;
   const distanceCharge =
     selection?.distanceCharge ??
-    (usesDistance
-      ? Math.round(Math.ceil(selection.distanceKm) * selection.perKmRate * (selection.roundTrip ? 2 : 1))
-      : 0);
+    (usesDistance ? Math.round(Number(selection.distanceKm) * Number(selection.perKmRate)) : 0);
 
   const fareLines = usesDistance ? (
     <>
@@ -62,8 +60,7 @@ export default function PaymentBreakdown({
           <dt className="max-w-[65%] leading-snug">
             Distance
             <span className="block text-[10px] font-normal text-slate-500">
-              {selection.distanceKm} km · ₹{selection.perKmRate}/km
-              {selection.roundTrip ? " × 2 round trip" : " · one-way"}
+              {selection.distanceKm} km × ₹{selection.perKmRate}/km
             </span>
           </dt>
           <dd className="shrink-0 font-semibold">{inr(distanceCharge)}</dd>

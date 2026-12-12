@@ -242,8 +242,9 @@ export default function CityHubMarketplace({
           </h1>
           {isPair ? (
             <p className="mx-auto mt-2 max-w-3xl px-1 text-center text-sm text-slate-500">
-              {fromName} to {toName} taxi distance: {distanceKm ? `${distanceKm} km` : "…"}
-              {fareFrom > 0 ? ` | ${fromName} to ${toName} cab fare from: ₹${formatInr(fareFrom)}` : ""}
+              {fromName} to {toName}: {distanceKm ? `${distanceKm} km` : "…"}
+              {distanceKm && trip?.roundTrip ? ` each way · ${distanceKm * 2} km round trip` : distanceKm ? " one way" : ""}
+              {fareFrom > 0 ? ` | fare from ₹${formatInr(fareFrom)}` : ""}
             </p>
           ) : (
             <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-sm text-slate-500">

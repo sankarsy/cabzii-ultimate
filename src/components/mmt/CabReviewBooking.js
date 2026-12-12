@@ -58,9 +58,9 @@ export default function CabReviewBooking({
 
   const vehicleName = getCabVehicleName(cab);
   const seats = inferPassengerSeats(cab);
-  const km = Number(fare?.distanceKm || trip?.distanceKm) || 0;
+  const km = Number(fare?.billedKm) > 0 ? Number(fare.billedKm) : Number(fare?.distanceKm || trip?.distanceKm) || 0;
   const perKm = Number(fare?.perKmRate) || Number(slab?.extraKm) || 0;
-  const includedKm = Number(slab?.includedKm) || km;
+  const includedKm = fare?.usesDistance ? 0 : Number(slab?.includedKm) || 0;
   const resultsHref = cabResultsHref(trip);
   const stamp = formatMmtListingStamp(trip.date, trip.time);
   const pickupLabel = pickup || trip.from || "Pickup";
@@ -170,7 +170,11 @@ export default function CabReviewBooking({
             </button>
             {cabOpen ? (
               <ul className="space-y-1 border-t border-slate-100 px-4 py-3 text-[12px] text-slate-600">
-                {includedKm > 0 ? (
+                {fare?.usesDistance && km > 0 && perKm > 0 ? (
+                  <li>
+                    {km} km included. After that ₹{Math.round(perKm)}/km.
+                  </li>
+                ) : includedKm > 0 ? (
                   <li>
                     {includedKm} km included.
                     {perKm > 0 ? ` After that ₹${Number(perKm).toFixed(0)}/km.` : ""}
@@ -178,6 +182,7 @@ export default function CabReviewBooking({
                 ) : null}
                 <li>Time-based cancellation — more than 24 hours before pickup is a full refund after gateway deductions.</li>
                 <li>Driver assigned after you confirm.</li>
+                <li>Toll and parking extra.</li>
               </ul>
             ) : null}
           </section>

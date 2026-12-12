@@ -120,7 +120,7 @@ export const ROUTE_CARDS = [
   { tag: "ONE WAY", title: "Chennai → Tirupati", desc: "Darshan one-way cab with flexible pickup.", iconKey: "route", color: "from-rose-500 to-pink-400", image: IMG.temple, href: "/chennai/outstation/chennai-to-tirupati", fare: "From ₹3,250" },
   { tag: "ONE WAY", title: "Chennai → Pondicherry", desc: "ECR one-way cab with flexible pickup.", iconKey: "route", color: "from-sky-500 to-cyan-400", image: IMG.chennai, href: "/chennai/outstation/chennai-to-pondicherry", fare: "From ₹2,899" },
   { tag: "ONE WAY", title: "Chennai → Bengaluru", desc: "Highway one-way cab with upfront fares.", iconKey: "route", color: "from-emerald-500 to-teal-400", image: IMG.bengaluru, href: "/chennai/outstation/chennai-to-bengaluru", fare: "From ₹5,499" },
-  { tag: "ONE WAY", title: "Chennai → Madurai", desc: "Temple-city one-way cab from Chennai.", iconKey: "route", color: "from-amber-500 to-orange-400", image: IMG.temple, href: "/chennai/outstation/chennai-to-madurai", fare: "From ₹6,999" },
+  { tag: "ONE WAY", title: "Chennai → Madurai", desc: "Temple-city one-way cab from Chennai.", iconKey: "route", color: "from-amber-500 to-orange-400", image: IMG.temple, href: "/chennai/outstation/chennai-to-madurai", fare: "From ₹6,384" },
   { tag: "ONE WAY", title: "Chennai → Coimbatore", desc: "West Tamil Nadu one-way cab from Chennai.", iconKey: "route", color: "from-slate-700 to-slate-500", image: IMG.outstation, href: "/chennai/outstation/chennai-to-coimbatore", fare: "From ₹7,499" },
   { tag: "ONE WAY", title: "Chennai → Trichy", desc: "One-way cab from Chennai to Trichy.", iconKey: "route", color: "from-slate-700 to-slate-500", image: IMG.route, href: "/chennai/outstation/chennai-to-trichy", fare: "From ₹5,499" }
 ];

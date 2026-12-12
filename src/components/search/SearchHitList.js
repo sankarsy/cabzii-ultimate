@@ -1,47 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightLeft, Bus, Car, ChevronRight, MapPinned, Plane, UserRound } from "../icons/rscIcons";
 
-const HIT_ICONS = {
-  cab: Car,
-  outstation: MapPinned,
-  oneway: ArrowRightLeft,
-  tempo: Bus,
-  airport: Plane,
-  driver: UserRound
+const HIT_ART = {
+  cab: { src: "/images/services/cab.png?v=4", tag: "Cab" },
+  outstation: { src: "/images/services/outstation.png?v=4", tag: "Outstation" },
+  oneway: { src: "/images/services/outstation.png?v=4", tag: "One-way" },
+  tempo: { src: "/images/fleet/van.png?v=2", tag: "Tempo" },
+  airport: { src: "/images/services/airport.png?v=4", tag: "Airport" },
+  driver: { src: "/images/services/driver.png?v=4", tag: "Driver" }
 };
 
 export default function SearchHitList({ hits = [] }) {
   if (!hits.length) return null;
   return (
     <section>
-      <h2 className="text-[13px] font-bold uppercase tracking-wide text-slate-500">Packages to book</h2>
-      <ul className="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
-        {hits.map((hit, index) => {
-          const Icon = HIT_ICONS[hit.kind] || Car;
+      <h2 className="text-lg font-bold text-[var(--cabzii-ink)]">Packages to book</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {hits.map((hit) => {
+          const art = HIT_ART[hit.kind] || HIT_ART.cab;
           return (
-            <li key={hit.href} className={index ? "border-t border-slate-100" : ""}>
-              <Link
-                href={hit.href}
-                className="flex min-h-[4.25rem] items-center gap-3 px-3.5 py-3 active:bg-slate-50 sm:px-4"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eef3ff] text-[var(--cabzii-brand)]">
-                  <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <Link
+              key={hit.href}
+              href={hit.href}
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--cabzii-border)] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-200 sm:hover:-translate-y-[3px] sm:hover:border-[var(--cabzii-brand)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2"
+            >
+              <div className="relative flex min-h-[6.75rem] flex-col bg-[var(--cabzii-sky)] p-3.5 sm:p-4">
+                <span className="absolute right-3 top-3 flex h-14 w-14 items-center justify-center rounded-xl bg-white p-1 ring-1 ring-[var(--cabzii-border)]">
+                  <img src={art.src} alt="" className="h-full w-full object-contain" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-extrabold leading-snug text-slate-900">{hit.title}</span>
-                  {hit.hint ? <span className="mt-0.5 block text-[12px] leading-snug text-slate-500">{hit.hint}</span> : null}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[var(--cabzii-cta)]">
-                  Book
-                  <ChevronRight className="h-4 w-4" strokeWidth={2.25} aria-hidden />
-                </span>
-              </Link>
-            </li>
+                <div className="relative pr-16">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--cabzii-brand)]">{art.tag}</span>
+                  <h3 className="mt-1 text-base font-bold leading-snug text-[var(--cabzii-ink)]">{hit.title}</h3>
+                </div>
+              </div>
+              <div className="flex min-h-[6.5rem] flex-1 flex-col p-3.5 sm:p-4">
+                {hit.hint ? <p className="line-clamp-2 text-[13px] leading-relaxed text-slate-600">{hit.hint}</p> : null}
+                <div className="mt-auto flex items-center justify-end border-t border-slate-100 pt-3">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[10px] bg-[var(--cabzii-cta)] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-[var(--cabzii-ink)]">
+                    BOOK NOW
+                    <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </Link>
           );
         })}
-      </ul>
+      </div>
     </section>
   );
 }

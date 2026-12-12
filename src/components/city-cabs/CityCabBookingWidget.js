@@ -282,10 +282,33 @@ export default function CityCabBookingWidget({
           <input
             type="checkbox"
             checked={roundTrip}
-            onChange={(event) => setRoundTrip(event.target.checked)}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setRoundTrip(next);
+              if (!onSearch || !from.trim() || !to.trim()) return;
+              const trip = toEngineTrip({
+                tripKind,
+                from: from.trim(),
+                to: to.trim(),
+                date: date || today,
+                time,
+                cityName,
+                packageHours,
+                roundTrip: next
+              });
+              if (fromCoords?.lat != null) {
+                trip.fromLat = fromCoords.lat;
+                trip.fromLng = fromCoords.lng;
+              }
+              if (toCoords?.lat != null) {
+                trip.toLat = toCoords.lat;
+                trip.toLng = toCoords.lng;
+              }
+              onSearch(trip);
+            }}
             className="h-4 w-4 rounded border-slate-300 text-[#0b1b3a] focus:ring-[#0b1b3a]"
           />
-          Round Trip
+          Round trip
         </label>
       ) : null}
 

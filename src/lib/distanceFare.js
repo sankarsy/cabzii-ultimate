@@ -33,6 +33,33 @@ export function resolvePerKmRate(slab, catalogItem = {}) {
 }
 
 /**
+ * Outstation quote: one-way km × ₹/km.
+ * Round trip bills both ways at ₹1 less per km.
+ */
+export function outstationDistanceQuote({ distanceKm, perKmRate, roundTrip = false }) {
+  const km = Math.max(1, Math.round(num(distanceKm)));
+  const baseRate = Math.max(1, Math.round(num(perKmRate)));
+  const rate = roundTrip ? Math.max(1, baseRate - 1) : baseRate;
+  const billedKm = roundTrip ? km * 2 : km;
+  const total = billedKm * rate;
+
+  return {
+    distanceKm: km,
+    billedKm,
+    perKmRate: rate,
+    basePerKmRate: baseRate,
+    distanceCharge: total,
+    driverBatta: 0,
+    listPrice: total,
+    total,
+    discountPct: 0,
+    discountAmount: 0,
+    fareNote: `${billedKm} km included. After that ₹${rate}/km`,
+    usesDistance: true
+  };
+}
+
+/**
  * @param {{ distanceKm: number, perKmRate: number, roundTrip?: boolean, driverBatta?: number, minFare?: number, discountPct?: number }} opts
  */
 export function calculateDistanceFare({
@@ -90,6 +117,14 @@ function resolvePackageTotal(cab, slab, trip) {
 
 /** Cab fare for search results / booking — package or distance-based. */
 export function resolveCabTripFare(cab, slab, trip) {
+  if (shouldUseDistanceFare(trip)) {
+    return outstationDistanceQuote({
+      distanceKm: trip.distanceKm,
+      perKmRate: resolvePerKmRate(slab, cab),
+      roundTrip: Boolean(trip.roundTrip)
+    });
+  }
+
   const categoryPrice = shouldApplyCategoryRouteFare(trip) ? fareForCabCategory(cab, trip?.categoryFares) : 0;
   if (categoryPrice > 0) {
     const typeLabel = cabTypeBucket(cab);

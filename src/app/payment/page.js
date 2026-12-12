@@ -27,6 +27,7 @@ import { beaconSeoEvent, readSeoAttribution } from "../../lib/seoAttribution";
 import { HydrateSafeDate, useTodayStr } from "../../lib/useTodayStr";
 import { formatTime12, openNativePicker } from "../../lib/emt/heroDates";
 import { defaultPickupTime, todayStr, toDateInputValue, toTimeInputValue } from "../../lib/istDate";
+import { outstationDistanceQuote } from "../../lib/distanceFare";
 
 function firstParam(value) {
   if (Array.isArray(value)) return String(value[0] ?? "").trim();
@@ -179,8 +180,10 @@ export default function PaymentPage({ searchParams }) {
     const distanceKm = Number(tripCoords.distanceKm || searchParams?.distanceKm) || 0;
     const usesDistance = firstParam(searchParams?.usesDistance) === "true" && distanceKm > 0 && perKmRate > 0;
     const roundTrip = firstParam(searchParams?.roundTrip) === "true";
-    const multiplier = roundTrip ? 2 : 1;
-    const distanceCharge = usesDistance ? Math.round(Math.ceil(distanceKm) * perKmRate * multiplier) : 0;
+    const distanceQuote = usesDistance
+      ? outstationDistanceQuote({ distanceKm, perKmRate, roundTrip })
+      : null;
+    const distanceCharge = distanceQuote?.distanceCharge || 0;
 
     return {
       packageLabel: packageLabel || "Selected package",
@@ -194,15 +197,15 @@ export default function PaymentPage({ searchParams }) {
       tripTotal: netAfterCoupon,
       payMode,
       couponDiscount,
-      extraKm: perKmRate || undefined,
+      extraKm: distanceQuote?.perKmRate || perKmRate || undefined,
       extraHr: Number(searchParams?.extraHr) || undefined,
       driverBatta: Number(searchParams?.driverBatta) || (usesDistance ? 0 : Math.max(0, baseFare - listPrice)),
-      distanceKm: distanceKm || undefined,
-      perKmRate: perKmRate || undefined,
+      distanceKm: distanceQuote?.billedKm || distanceKm || undefined,
+      perKmRate: distanceQuote?.perKmRate || perKmRate || undefined,
       distanceCharge: distanceCharge || undefined,
       roundTrip,
       usesDistance,
-      note: usesDistance ? `₹${perKmRate}/km × ${Math.ceil(distanceKm)} km${roundTrip ? " (round trip)" : ""}` : undefined
+      note: distanceQuote?.fareNote || undefined
     };
   }, [type, packageLabel, serviceTab, listPrice, discountPct, discountAmount, baseFare, taxes, total, netAfterCoupon, payMode, couponDiscount, searchParams, tripCoords.distanceKm]);
 

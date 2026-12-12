@@ -1,7 +1,8 @@
-/** Merge live route distance into trip for fare cards (results / passenger / payment). */
+/** Merge live driving distance into the trip. A fetched route replaces a catalog estimate. */
 export function mergeTripDistance(trip, route) {
   if (!trip) return trip;
-  if (Number(trip.distanceKm) > 0) return trip;
+  const liveKm = Number(route?.distanceKm) > 0 && route.cached !== true;
+  if (!liveKm && Number(trip.distanceKm) > 0) return trip;
   if (!route?.distanceKm) return trip;
 
   return {

@@ -174,7 +174,9 @@ function PassengerContent() {
       }
       if (slab?.id) payParams.set("packageId", slab.id);
       if (slab?.label) payParams.set("package", slab.label);
-      if (fare.perKmRate) payParams.set("extraKm", String(fare.perKmRate));
+      if (fare.basePerKmRate || fare.perKmRate) {
+        payParams.set("extraKm", String(fare.basePerKmRate || fare.perKmRate));
+      }
       if (fare.usesDistance) payParams.set("usesDistance", "true");
       if (fare.distanceKm) payParams.set("distanceKm", String(fare.distanceKm));
       payParams.set("listPrice", String(listPrice));

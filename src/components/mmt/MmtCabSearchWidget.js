@@ -201,7 +201,7 @@ export default function MmtCabSearchWidget({
   const [roundTrip, setRoundTrip] = useState(false);
   const [driverService, setDriverService] = useState("local");
   const [pickup, setPickup] = useState(initialTrip?.from || (heroMode ? "Chennai" : defaultCity));
-  const [drop, setDrop] = useState(initialTrip?.to || (heroMode ? "Tirupati" : ""));
+  const [drop, setDrop] = useState(initialTrip ? initialTrip.to || "" : heroMode ? "Tirupati" : "");
   const [fromCoords, setFromCoords] = useState(null);
   const [toCoords, setToCoords] = useState(null);
   const [airportDirection, setAirportDirection] = useState("pickup");
@@ -911,19 +911,21 @@ export default function MmtCabSearchWidget({
   );
 
   if (heroMode) {
+    const lockedToOne = lockedTypes?.length === 1;
     return (
       <div className="w-full">
         <div className="emt-hero-search-card emt-cab-search-card">
-          {modeToggle}
+          {lockedToOne ? null : modeToggle}
           <div className="emt-search-wrap hero-fields">
             {heroFields}
+            {lockedToOne && tripType === "outstation" ? returnCell : null}
             {searchButton}
           </div>
           <p className="mt-3 flex items-center gap-2 text-[13px] font-medium text-[var(--cabzii-muted)]">
             <svg className="h-4 w-4 shrink-0 text-[var(--cabzii-cta)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
               <path d="M6 4h12M6 9h12M6 14h4a4.5 4.5 0 000-9M9 14l8 7" />
             </svg>
-            {tripType === "outstation"
+            {tripType === "outstation" && !lockedToOne
               ? "Use CABZII500 for ₹200 off your first outstation trip."
               : "Fares shown before you confirm."}
           </p>

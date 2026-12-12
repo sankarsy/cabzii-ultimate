@@ -391,6 +391,25 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     font-size: 1.5rem;
   }
 }
+.cabzii-service-landing h1 {
+  margin-top: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 768px) {
+  .cabzii-service-landing h1 {
+    font-size: 2.125rem;
+  }
+}
+.cabzii-service-landing .cabzii-seo-lead {
+  margin-top: 0.5rem;
+  max-width: 40rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
 .cabzii-seo-landing > .cabzii-seo-lead {
   margin-top: 0.4rem;
   max-width: 48rem;
@@ -967,6 +986,9 @@ main h3,
   overflow: visible;
   background: #fff;
   box-shadow: 0 24px 50px rgba(10, 22, 64, 0.18);
+}
+.cabzii-seo-search .emt-hero-search-card {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 .emt-hero-shell-body.emt-hero-gradient .emt-search-wrap {
   border: none;

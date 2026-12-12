@@ -80,13 +80,16 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
   };
 
   if (layout === "fasttrack") {
-    const extraKm = fare?.perKmRate || slab?.extraKm;
-    const tripKm = Number(trip?.distanceKm) > 0 ? Math.round(Number(trip.distanceKm) * 10) / 10 : 0;
-    const includedKm = Number(slab?.includedKm) > 0 ? Number(slab.includedKm) : tripKm;
-    const kmLine = includedKm
-      ? `${includedKm} km included.${extraKm ? ` After that ₹${Number(extraKm).toFixed(0)}/km` : ""}`
-      : extraKm
-        ? `₹${Number(extraKm).toFixed(0)}/km extra`
+    const rate = Number(fare?.perKmRate) || Number(slab?.extraKm) || 0;
+    const billedKm =
+      Number(fare?.billedKm) > 0
+        ? Number(fare.billedKm)
+        : Number(trip?.distanceKm) > 0
+          ? Math.round(Number(trip.distanceKm))
+          : 0;
+    const kmLine =
+      billedKm > 0 && rate > 0
+        ? `${billedKm} km included. After that ₹${Math.round(rate)}/km`
         : "Quoted fare for this trip";
     const hasPromo = couponsForTrip(trip).length > 0;
     return (
