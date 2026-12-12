@@ -1,4 +1,18 @@
 import { tripToSearchQuery } from "./mmtTrip";
+import { getCabVehicleName } from "./catalogDisplay";
+
+/** Cabs page filtered to the vehicle on the card the visitor clicked. */
+export function cabCatalogPath(cab) {
+  const name = getCabVehicleName(cab);
+  if (!name || name === "Cab") return "/cabs";
+  return `/cabs?vehicle=${encodeURIComponent(name)}`;
+}
+
+export function cabMatchesVehicle(cab, vehicle) {
+  const want = String(vehicle || "").trim().toLowerCase();
+  if (!want) return true;
+  return getCabVehicleName(cab).trim().toLowerCase() === want;
+}
 
 /** Booking link for a cab model. Catalog cards do not open a single-product page. */
 export function cabBookingPath(cab, trip, displayCity = "") {

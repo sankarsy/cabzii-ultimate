@@ -14,6 +14,7 @@ import { isSeoScopeAirportCity } from "../../config/seo-scope";
 import { useCategoryRouteFares } from "../../lib/useCategoryRouteFares";
 import { formatInr } from "../../lib/formatInr";
 import { fareForCabCategory } from "../../lib/categoryRouteFare";
+import { cabMatchesVehicle } from "../../lib/catalogProduct";
 import { coordsForPlaceLabel } from "../../lib/indiaCityCoords";
 import { lookupKnownRouteTripData } from "../../lib/seo/routeCatalog";
 import { buildFareSlabs } from "../../lib/cabFare";
@@ -85,6 +86,7 @@ export default function CityHubMarketplace({
   city,
   initialTrip = {},
   initialCabs = [],
+  vehicle = "",
   localAreas = [],
   airportLabel = "",
   heroTitle = "",
@@ -118,7 +120,7 @@ export default function CityHubMarketplace({
     () => (categoryFares ? { ...routedTrip, categoryFares } : routedTrip),
     [routedTrip, categoryFares]
   );
-  const [cabs, setCabs] = useState(initialCabs);
+  const [cabs, setCabs] = useState(() => initialCabs.filter((cab) => cabMatchesVehicle(cab, vehicle)));
   const searchReady = isValidTripSearch(searchTrip);
   const [loading, setLoading] = useState(searchReady && !initialCabs.length);
   const [error, setError] = useState("");
@@ -150,11 +152,11 @@ export default function CityHubMarketplace({
           if (!initialCabs.length) setError(json.message || "Could not load cabs.");
           return;
         }
-        const list = extractCabList(json);
+        const list = extractCabList(json).filter((cab) => cabMatchesVehicle(cab, vehicle));
         if (list.length) {
           setCabs(list);
           setError("");
-        } else if (!initialCabs.length) {
+        } else if (vehicle || !initialCabs.length) {
           setCabs([]);
         }
       })
@@ -178,7 +180,8 @@ export default function CityHubMarketplace({
     trip?.roundTrip,
     initialCabs.length,
     city?.name,
-    searchReady
+    searchReady,
+    vehicle
   ]);
 
   const fleet = cabs;
@@ -308,7 +311,17 @@ export default function CityHubMarketplace({
                 {error}
               </div>
             ) : showList ? (
-              <MmtCabResults cabs={fleet} trip={trip} embedded listLayout="fasttrack" />
+              <>
+                <MmtCabResults cabs={fleet} trip={trip} embedded listLayout="fasttrack" />
+                {vehicle ? (
+                  <Link
+                    href="/cabs"
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-[10px] border border-[var(--cabzii-border)] bg-white px-4 text-sm font-bold text-[var(--cabzii-ink)] hover:border-[var(--cabzii-brand)]"
+                  >
+                    Show all vehicles
+                  </Link>
+                ) : null}
+              </>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-8 text-center text-slate-500 lg:border-0">
                 No cabs found for this route.

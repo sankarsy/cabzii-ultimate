@@ -15,7 +15,7 @@ import { formatCabSeatLabel, inferPassengerSeats } from "../../lib/cabSeats";
 import { cabFuelBadgeClass, cabFuelLabel, cabTypeBucket } from "../../lib/cabListing";
 import { resolveCabImage } from "../../lib/vehicleImages";
 import { cabSlabForTrip } from "../../lib/mmtTrip";
-import { cabBookingPath } from "../../lib/catalogProduct";
+import { cabBookingPath, cabCatalogPath } from "../../lib/catalogProduct";
 import { FuelIcon, LuggageIcon, PersonIcon, SnowflakeIcon } from "../icons/rscIcons";
 import CatalogCardImage from "./CatalogCardImage";
 import CatalogVehicleCard, { FeatureChip } from "../ui/CatalogVehicleCard";
@@ -52,7 +52,7 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
   const ratingText = formatRating(cab);
   const fuelLabel = cabFuelLabel(cab);
 
-  const href = cabBookingPath(cab, trip, displayCity);
+  const href = catalogMode ? cabCatalogPath(cab) : cabBookingPath(cab, trip, displayCity);
 
   const trackSelect = () => {
     trackEvent("vehicle_selected", {

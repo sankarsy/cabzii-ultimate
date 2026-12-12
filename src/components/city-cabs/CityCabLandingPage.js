@@ -7,7 +7,7 @@ import { actingDriverLandingPath, airportTaxiPublicPath } from "../../lib/cityCa
 import { cityServiceLinks } from "../../lib/cityShowcase";
 import { CalendarCheck, Clock3, IndianRupee, MapPin, ShieldCheck, Smartphone } from "../icons/rscIcons";
 
-export default function CityCabLandingPage({ data, cabs = [], quotes = [] }) {
+export default function CityCabLandingPage({ data, cabs = [], quotes = [], vehicle = "" }) {
   const { city } = data;
   const cityLinks = cityServiceLinks(city);
 
@@ -19,7 +19,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [] }) {
             Cab booking · {city.name}
           </p>
           <h1 className="mt-1 px-1 text-center text-lg font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-[1.75rem]">
-            {data.h1}
+            {vehicle ? `${vehicle} cabs in ${city.name}` : data.h1}
           </h1>
           <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-sm text-slate-500">
             Book reliable and affordable cab services in {city.name} with Cabzii.
@@ -31,6 +31,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [] }) {
         city={city}
         initialTrip={data.bookingTrip}
         initialCabs={cabs}
+        vehicle={vehicle}
         localAreas={data.localAreas}
         airportLabel={data.airportLinks?.[0]?.label || data.airportHeading}
         showHero={false}
