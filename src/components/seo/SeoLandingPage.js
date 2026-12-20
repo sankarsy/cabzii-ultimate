@@ -3,6 +3,7 @@ import Breadcrumbs from "./Breadcrumbs";
 import FaqSection from "./FaqSection";
 import BookingCtaBar from "./BookingCtaBar";
 import DynamicPageHub from "./DynamicPageHub";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 
 export default function SeoLandingPage({ page, path, faqs = [] }) {
   return (
@@ -22,7 +23,7 @@ export default function SeoLandingPage({ page, path, faqs = [] }) {
       {page.body ? (
         <div
           className="prose prose-slate mt-6 max-w-none text-sm text-slate-700 md:text-base"
-          dangerouslySetInnerHTML={{ __html: page.body }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(page.body) }}
         />
       ) : null}
 

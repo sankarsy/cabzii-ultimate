@@ -13,6 +13,7 @@ import { servicePath } from "../../lib/seo/services";
 import { pickOutstationRoutes } from "../../lib/cityOutstationRoutes";
 import { todayStr } from "../../lib/mmtTrip";
 import RelatedSeoLinks from "./RelatedSeoLinks";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 import ChennaiClusterLinks from "./ChennaiClusterLinks";
 import SeoPageView from "./SeoPageView";
 import { cityCabLandingPath } from "../../lib/cityCabPaths";
@@ -217,7 +218,7 @@ export default function ServiceLandingPage({
       {extraBody ? (
         <div
           className="prose prose-slate cabzii-seo-block max-w-none text-xs text-slate-700 sm:text-sm"
-          dangerouslySetInnerHTML={{ __html: extraBody }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(extraBody) }}
         />
       ) : null}
 

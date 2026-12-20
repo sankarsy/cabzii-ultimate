@@ -4,6 +4,7 @@ import { WhyGrid } from "./CityLandingBlocks";
 import { pickOutstationRoutes } from "../../lib/cityOutstationRoutes";
 import { cityCabLandingPath } from "../../lib/cityCabPaths";
 import { MAIN_PAGE_CITY_SLUGS, cityBySlug } from "../../lib/seo/cities";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 
 const WHY_ITEMS = [
   {
@@ -56,7 +57,7 @@ export function SeoPageArticle({ html, className = "" }) {
     return (
       <article
         className={`prose prose-slate max-w-none overflow-x-auto break-words text-left text-sm leading-relaxed text-slate-700 [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left [&_img]:max-w-full [&_p]:text-left [&_table]:block [&_table]:overflow-x-auto [&_ul]:text-left [&_ol]:text-left ${className}`}
-        dangerouslySetInnerHTML={{ __html: raw }}
+        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(raw) }}
       />
     );
   }

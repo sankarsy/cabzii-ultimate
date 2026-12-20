@@ -3,6 +3,7 @@ import { Figtree, Sora } from "next/font/google";
 import { fetchSiteReviewStats } from "../lib/serverReviewStats";
 import { SITE_ICONS } from "../lib/brandAssets";
 import { DEFAULT_KEYWORDS, HOME_SEO_TITLE, SITE_URL, organizationJsonLd, taxiServiceJsonLd, websiteJsonLd } from "../lib/seo";
+import { escapeJsonLd } from "../lib/sanitizeHtml";
 
 const figtree = Figtree({
   subsets: ["latin"],
@@ -80,7 +81,7 @@ export default async function RootLayout({ children }) {
         ) : null}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
         />
       </head>
       <body className={`${figtree.variable} ${sora.variable} cabzii-theme-blue`} suppressHydrationWarning>

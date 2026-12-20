@@ -1,3 +1,5 @@
+import { escapeJsonLd } from "../../lib/sanitizeHtml";
+
 export default function JsonLd({ data }) {
   const items = Array.isArray(data) ? data : [data];
   return (
@@ -6,7 +8,7 @@ export default function JsonLd({ data }) {
         <script
           key={index}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(item) }}
         />
       ))}
     </>

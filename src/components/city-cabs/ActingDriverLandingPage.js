@@ -6,6 +6,7 @@ import { airportCabBookingPath, cityCabLandingPath } from "../../lib/cityCabPath
 import { CALL_DRIVER_TARIFF } from "../../data/call-drivers-chennai";
 import { CALL_DRIVER_SERVICES } from "../../lib/callDriver";
 import { CarFront, Clock3, ShieldCheck, UserRound } from "../icons/rscIcons";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 
 export default function ActingDriverLandingPage({ data, services = CALL_DRIVER_SERVICES }) {
   const { city } = data;
@@ -79,7 +80,7 @@ export default function ActingDriverLandingPage({ data, services = CALL_DRIVER_S
         {data.extraBody ? (
           <div
             className="prose prose-slate cabzii-seo-block max-w-none overflow-x-auto break-words text-sm text-slate-700 [&_a]:font-semibold [&_a]:text-[var(--cabzii-cta)] [&_a]:no-underline hover:[&_a]:underline [&_img]:max-w-full"
-            dangerouslySetInnerHTML={{ __html: data.extraBody }}
+            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(data.extraBody) }}
           />
         ) : null}
         <PlaceGrid title={`Where people book Call Driver in ${city.name}`} places={data.places} />

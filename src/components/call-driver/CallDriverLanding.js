@@ -9,6 +9,7 @@ import CityCabFaqAccordion from "../city-cabs/CityCabFaqAccordion";
 import { LinkChips } from "../city-cabs/CityLandingBlocks";
 import RelatedSeoLinks from "../seo/RelatedSeoLinks";
 import ApproxPriceNote from "../ui/ApproxPriceNote";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 import { CALL_DRIVER_SERVICES, callDriverBookHref, callDriverFareLabel, mergeCallDriverServices } from "../../lib/callDriver";
 import { DEFAULT_CALL_DRIVER_PAGE } from "../../lib/callDriverPage";
 import {
@@ -165,7 +166,7 @@ export default function CallDriverLanding({
                 {section.body ? (
                   <div
                     className="mt-2 [&_a]:font-semibold [&_a]:text-[var(--cabzii-brand)] [&_a]:underline-offset-2 hover:[&_a]:underline [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_p]:mt-2"
-                    dangerouslySetInnerHTML={{ __html: section.body }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(section.body) }}
                   />
                 ) : null}
               </section>

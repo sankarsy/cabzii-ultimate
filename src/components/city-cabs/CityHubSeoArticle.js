@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ORG_EMAIL } from "../../lib/seo/constants";
 import { CABZII_WHATSAPP, telUrl } from "../../lib/conversion";
+import { sanitizeRichHtml } from "../../lib/sanitizeHtml";
 
 const PHONE = CABZII_WHATSAPP;
 const TEL = telUrl(PHONE);
@@ -154,7 +155,7 @@ export default function CityHubSeoArticle({ city, aboutCity = "", extraBody = ""
         </section>
 
         {extraBody ? (
-          <div className="prose prose-slate max-w-none overflow-x-auto break-words border-t border-slate-200 pt-6 text-sm text-slate-700 [&_img]:max-w-full" dangerouslySetInnerHTML={{ __html: extraBody }} />
+          <div className="prose prose-slate max-w-none overflow-x-auto break-words border-t border-slate-200 pt-6 text-sm text-slate-700 [&_img]:max-w-full" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(extraBody) }} />
         ) : null}
       </div>
     </article>

@@ -13,6 +13,7 @@ import {
 } from "../../../lib/seo";
 import { formatBlogAuthor, formatBlogDate } from "../../../lib/seo/serpRichData";
 import { resolveMediaUrl } from "../../../lib/media";
+import { sanitizeRichHtml } from "../../../lib/sanitizeHtml";
 import BlogCommercialLinks from "../../../components/seo/BlogCommercialLinks";
 import { SEO_REVALIDATE_SECONDS } from "../../../lib/revalidation/constants";
 import {
@@ -127,7 +128,7 @@ export default async function BlogPostPage({ params }) {
         {bodyHtml ? (
           <div
             className="cabzii-seo-block prose prose-slate max-w-none text-sm text-slate-700 [&_a]:font-semibold [&_a]:text-[var(--cabzii-brand)] [&_a]:no-underline hover:[&_a]:underline [&_h2]:mt-8 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_li]:ml-5 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-1 [&_p]:mt-2 [&_ul]:list-disc"
-            dangerouslySetInnerHTML={{ __html: bodyHtml }}
+            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(bodyHtml) }}
           />
         ) : null}
 
