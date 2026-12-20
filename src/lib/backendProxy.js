@@ -22,12 +22,23 @@ async function parseResponseBody(response) {
   }
 }
 
-export async function proxyRequest(req, path, options = {}) {
+export function sessionTokenFromRequest(req) {
+  const cookie = req.headers.get("cookie") || "";
+  const match = cookie.match(/(?:^|;\s*)cabzii_token=([^;]+)/);
+  if (match) return decodeURIComponent(match[1]);
   const authHeader = req.headers.get("authorization") || "";
+  if (authHeader.startsWith("Bearer ") && authHeader.length > 20 && !authHeader.includes("session")) {
+    return authHeader.slice(7).trim();
+  }
+  return "";
+}
+
+export async function proxyRequest(req, path, options = {}) {
+  const token = sessionTokenFromRequest(req);
   const url = options.url || backendUrl(path, req.nextUrl?.searchParams);
   const method = options.method || req.method;
   const headers = {
-    ...(authHeader ? { authorization: authHeader } : {}),
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
     ...options.headers
   };
   if (options.body) headers["Content-Type"] = "application/json";

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { clearSession, getToken, validateSession } from "../../lib/auth";
+import { clearSession } from "../../lib/auth";
 import DriverShell from "./DriverShell";
 
 const DriverUserContext = createContext(null);
@@ -21,18 +21,8 @@ export default function DriverGuard({ children }) {
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
-      if (!validateSession()) {
-        if (!isLogin) router.replace("/driver/login");
-        if (!cancelled) {
-          setDriver(null);
-          setReady(true);
-        }
-        return;
-      }
-      const token = getToken();
       try {
         const res = await fetch("/api/auth/me", {
-          headers: { authorization: `Bearer ${token}` },
           cache: "no-store"
         });
         const json = await res.json();

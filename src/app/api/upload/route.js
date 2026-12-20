@@ -1,16 +1,16 @@
 import { getMediaBackendBase, normalizeStoredImagePath } from "../../../lib/media";
-import { proxyRequest } from "../../../lib/backendProxy";
+import { proxyRequest, sessionTokenFromRequest } from "../../../lib/backendProxy";
 
 const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
 export async function POST(req) {
   try {
     const formData = await req.formData();
-    const authHeader = req.headers.get("authorization") || "";
+    const token = sessionTokenFromRequest(req);
 
     const response = await fetch(`${BACKEND_URL.replace(/\/+$/, "")}/api/v1/upload`, {
       method: "POST",
-      headers: authHeader ? { authorization: authHeader } : {},
+      headers: token ? { authorization: `Bearer ${token}` } : {},
       body: formData
     });
 

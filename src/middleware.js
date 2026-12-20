@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
+import { jwtVerify } from "jose";
 import { resolvePublicRouteRedirect } from "./lib/routes/publicRoutes";
 import { resolveSeoAliasPath } from "./lib/seo/urlAliases";
 import { cityCabLandingPath } from "./lib/cityCabPaths";
 import { resolveSiteSearchHref } from "./lib/siteSearch";
 import { prettyPublicCabRedirect } from "./lib/mmtTrip";
 
-const PROTECTED_PREFIXES = ["/payment", "/booking", "/my-bookings"];
+const PROTECTED_PREFIXES = ["/payment", "/booking", "/my-bookings", "/admin", "/driver"];
+
+async function readSession(request) {
+  const token = request.cookies.get("cabzii_token")?.value;
+  const secret = process.env.JWT_SECRET || "";
+  if (!token || !secret) return null;
+  try {
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
+    return payload;
+  } catch {
+    return null;
+  }
+}
 
 /** Prefix redirects: /taxi-booking/chennai → /chennai */
 const SEO_PREFIX_REDIRECTS = {
@@ -33,7 +46,7 @@ function retiredHolidayRedirect(pathname) {
   return null;
 }
 
-export function middleware(request) {
+export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
   // Chrome DevTools probes these URLs. Compiling not-found first in Next 14.2
@@ -104,11 +117,24 @@ export function middleware(request) {
     return NextResponse.redirect(url, 301);
   }
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isDriverLogin = pathname === "/driver/login";
+  const isProtected = !isDriverLogin && PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!isProtected) return NextResponse.next();
 
-  const token = request.cookies.get("cabzii_token")?.value;
-  if (token) return NextResponse.next();
+  const session = await readSession(request);
+  const role = String(session?.role || "");
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (role === "super_admin" || role === "vendor_admin") return NextResponse.next();
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", pathname + request.nextUrl.search);
+    login.searchParams.set("role", "admin");
+    return NextResponse.redirect(login);
+  }
+  if (pathname === "/driver" || pathname.startsWith("/driver/")) {
+    if (role === "driver") return NextResponse.next();
+    return NextResponse.redirect(new URL("/driver/login", request.url));
+  }
+  if (session) return NextResponse.next();
 
   const login = new URL("/login", request.url);
   login.searchParams.set("next", pathname + request.nextUrl.search);

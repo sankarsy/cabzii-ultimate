@@ -1,6 +1,10 @@
-export const TOKEN_KEY = "cabzii_token";
 export const USER_KEY = "cabzii_user";
-export const ADMIN_TOKEN_KEY = "cabzii_admin_token";
+const LEGACY_TOKEN_KEYS = ["cabzii_token", "cabzii_admin_token"];
+
+function clearLegacyTokenStorage() {
+  if (typeof window === "undefined") return;
+  for (const key of LEGACY_TOKEN_KEYS) localStorage.removeItem(key);
+}
 
 /**
  * Allow only digits while typing.
@@ -84,7 +88,8 @@ export function getToken() {
     return null;
   }
 
-  return localStorage.getItem(TOKEN_KEY);
+  clearLegacyTokenStorage();
+  return getUser() ? "session" : null;
 }
 
 /** 
@@ -113,30 +118,18 @@ export function getUser() {
 /**
  * Save login session.
  */
-export function setSession(token, user) {
+export function setSession(_token, user) {
   if (typeof window === "undefined") {
     return;
   }
 
+  clearLegacyTokenStorage();
   const safeUser = sanitizeUser(user);
-
-  localStorage.setItem(TOKEN_KEY, token);
 
   localStorage.setItem(
     USER_KEY,
     JSON.stringify(safeUser)
   );
-
-  if (
-    ["super_admin", "vendor_admin"].includes(
-      safeUser?.role
-    )
-  ) {
-    localStorage.setItem(
-      ADMIN_TOKEN_KEY,
-      token
-    );
-  }
 
   window.dispatchEvent(
     new Event("cabzii-auth")
@@ -151,11 +144,9 @@ export function clearSession() {
     return;
   }
 
-  localStorage.removeItem(TOKEN_KEY);
+  clearLegacyTokenStorage();
 
   localStorage.removeItem(USER_KEY);
-
-  localStorage.removeItem(ADMIN_TOKEN_KEY);
 
   window.dispatchEvent(
     new Event("cabzii-auth")
@@ -173,17 +164,7 @@ export function isLoggedIn() {
  * JWT headers.
  */
 export function authHeaders(extra = {}) {
-  const token = getToken();
-
-  return {
-    ...extra,
-
-    ...(token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : {}),
-  };
+  return { ...extra };
 }
 
 /**
@@ -207,15 +188,7 @@ export function isTokenExpired(token) {
  * Validate existing session.
  */
 export function validateSession() {
-  const token = getToken();
-
-  if (!token || isTokenExpired(token)) {
-    clearSession();
-
-    return false;
-  }
-
-  return true;
+  return isLoggedIn();
 }
 
 /**

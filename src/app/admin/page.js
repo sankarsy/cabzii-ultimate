@@ -27,7 +27,7 @@ import { BRAND } from "../../lib/brand";
 import { CATALOG_TAB_KEYS } from "../../lib/adminCatalogConfig";
 import { MASTER_SECTION_KEYS } from "../../lib/adminMasterConfig";
 import { ADMIN_TAB_KEYS, VENDOR_ALLOWED_TABS, filterNavGroups, resolveNavTarget } from "../../lib/adminNav";
-import { clearSession, getToken } from "../../lib/auth";
+import { clearSession } from "../../lib/auth";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -48,12 +48,6 @@ export default function AdminPage() {
   const [navOpen, setNavOpen] = useState(false);
 
   const authHeaders = token ? { authorization: `Bearer ${token}` } : {};
-
-  useEffect(() => {
-    const localToken = getToken() || "";
-    if (localToken) setToken(localToken);
-    setAuthChecked(true);
-  }, []);
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -101,10 +95,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     const loadMe = async () => {
-      if (!token) return;
-      const res = await fetch("/api/auth/me", {
-        headers: authHeaders
-      });
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
       const data = await res.json();
       if (res.ok && data?.data) {
         const role = data.data.role;
@@ -113,14 +104,16 @@ export default function AdminPage() {
           return;
         }
         setUser(data.data);
+        setToken("session");
       } else {
         setToken("");
         setUser(null);
         clearSession();
       }
+      setAuthChecked(true);
     };
     loadMe();
-  }, [token]);
+  }, [router]);
 
   const isSuperAdmin = user?.role === "super_admin";
 
