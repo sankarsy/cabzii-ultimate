@@ -13,11 +13,21 @@ import {
 } from "../lib/auth";
 import { loadCheckoutDraft } from "../lib/checkoutStorage";
 import { PhoneIcon } from "./icons";
-import { tripContextFromNextUrl, whatsappBookingUrl, whatsappQuoteMessage } from "../lib/conversion";
+import { telUrl, tripContextFromNextUrl, whatsappBookingUrl, whatsappQuoteMessage } from "../lib/conversion";
 import { trackEvent, utmFromSearch } from "../lib/analytics";
 import { upsertEnquiry, getSessionEnquiryId, setSessionEnquiryId } from "../lib/enquiryCapture";
 
 const RESEND_SECONDS = 30;
+const OTP_TTL_SECONDS = 5 * 60;
+
+function otpErrorMessage(status, message) {
+  const text = String(message || "");
+  if (status === 429) return text || "Too many attempts. Please wait and try again.";
+  if (/expired/i.test(text)) return "This OTP has expired. Request a new OTP.";
+  if (/too many incorrect/i.test(text)) return "Too many incorrect attempts. Request a new OTP.";
+  if (/invalid otp/i.test(text)) return "That OTP is incorrect. Check the code and try again.";
+  return text || "Could not complete OTP login.";
+}
 
 async function parseJsonResponse(res) {
   const text = await res.text();
@@ -50,6 +60,7 @@ export default function OtpLogin({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+  const [expiresIn, setExpiresIn] = useState(0);
   const [otpFailed, setOtpFailed] = useState(false);
   const inputRefs = useRef([]);
 
@@ -64,6 +75,12 @@ export default function OtpLogin({
     const t = setInterval(() => setResendIn((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [resendIn]);
+
+  useEffect(() => {
+    if (expiresIn <= 0) return undefined;
+    const t = setInterval(() => setExpiresIn((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [expiresIn]);
 
   const otpValue = otpDigits.join("");
 
@@ -104,16 +121,12 @@ export default function OtpLogin({
       const data = await parseJsonResponse(res);
       if (!res.ok || data?.success === false) {
         const unavailable = data?.otpUnavailable || res.status >= 500;
-        setOtpFailed(true);
-        throw new Error(
-          unavailable
-            ? data?.message ||
-                "SMS OTP could not be sent. Send this package to WhatsApp as PDF and text."
-            : data?.message || "Failed to send OTP"
-        );
+        setOtpFailed(unavailable);
+        throw new Error(otpErrorMessage(res.status, data?.message || "Failed to send OTP"));
       }
       setStep("otp");
-      setResendIn(RESEND_SECONDS);
+      setResendIn(Number(data?.resendAfterSeconds) || RESEND_SECONDS);
+      setExpiresIn(OTP_TTL_SECONDS);
       setOtpDigits(["", "", "", "", "", ""]);
       trackEvent("otp_requested", { source_page: nextUrl, cta_location: "otp_login" });
       trackEvent("otp_screen_viewed", { source_page: nextUrl });
@@ -153,7 +166,7 @@ export default function OtpLogin({
       });
       const data = await parseJsonResponse(res);
       if (!res.ok || !data?.data?.token) {
-        throw new Error(data?.message || "Invalid OTP");
+        throw new Error(otpErrorMessage(res.status, data?.message || "Invalid OTP"));
       }
       if (loginAs === "driver" && data.data.user?.role !== "driver") {
         throw new Error("This mobile is not registered as a driver.");
@@ -356,11 +369,18 @@ export default function OtpLogin({
             >
               {loading ? "Sending…" : "Send OTP"}
             </button>
-            {allowQuote ? (
-              <div className={`pt-1 ${otpFailed ? "rounded-xl border border-emerald-200 bg-emerald-50/80 p-3" : ""}`}>
-                <p className="mb-2 text-center text-xs font-medium text-slate-600">
-                  {otpFailed ? "OTP SMS is not available. Send the package on WhatsApp." : "OTP not working?"}
-                </p>
+            {otpFailed ? (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <a href={telUrl()} className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+                  Call us
+                </a>
+                <a href={whatsappBookingUrl({ message: "Hi Cabzii, I could not receive the login OTP." })} className="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-400 bg-emerald-50 text-sm font-bold text-emerald-800">
+                  Chat on WhatsApp
+                </a>
+              </div>
+            ) : allowQuote ? (
+              <div className="pt-1">
+                <p className="mb-2 text-center text-xs font-medium text-slate-600">OTP not working?</p>
                 <button
                   type="button"
                   disabled={loading || sanitizeMobileInput(mobile).length !== 10}
@@ -369,9 +389,6 @@ export default function OtpLogin({
                 >
                   {loading ? "Preparing PDF…" : "Send package on WhatsApp (PDF + text)"}
                 </button>
-                <p className="mt-2 text-center text-[11px] text-slate-500">
-                  Downloads a PDF, then opens WhatsApp to Cabzii with this quote. Not a confirmed booking — it shows under Admin → Reports → Enquiries.
-                </p>
               </div>
             ) : null}
           </div>
@@ -379,6 +396,11 @@ export default function OtpLogin({
           <div className="space-y-4">
             <p className="text-center text-sm text-slate-600">
               OTP sent to <span className="font-semibold text-slate-900">+91 {displayMobile}</span>
+            </p>
+            <p className="text-center text-xs font-semibold text-slate-700" aria-live="polite">
+              {expiresIn > 0
+                ? `OTP expires in ${Math.floor(expiresIn / 60)}:${String(expiresIn % 60).padStart(2, "0")}`
+                : "OTP expired. Request a new OTP."}
             </p>
             <div className="flex justify-center gap-2" onPaste={handleOtpPaste}>
               {otpDigits.map((digit, index) => (
@@ -425,33 +447,25 @@ export default function OtpLogin({
                 type="button"
                 disabled={resendIn > 0 || loading}
                 onClick={sendOtp}
-                className="font-semibold text-[var(--cabzii-cta)] disabled:text-slate-400"
+                className="inline-flex h-11 items-center rounded-lg px-3 font-semibold text-[var(--cabzii-brand)] disabled:text-slate-400"
               >
-                {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend OTP"}
+                {resendIn > 0 ? `Resend OTP in ${resendIn}s` : "Resend OTP"}
               </button>
             </div>
-            {allowQuote ? (
-              <div className={`pt-1 ${otpFailed ? "rounded-xl border border-emerald-200 bg-emerald-50/80 p-3" : ""}`}>
-                <p className="mb-2 text-center text-xs font-medium text-slate-600">
-                  {otpFailed ? "OTP SMS is not available. Send the package on WhatsApp." : "OTP not working?"}
-                </p>
-                <button
-                  type="button"
-                  disabled={loading || sanitizeMobileInput(mobile).length !== 10}
-                  onClick={openWhatsAppQuote}
-                  className="h-11 w-full max-w-xs rounded-xl border border-emerald-400 bg-emerald-50 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-60 sm:mx-auto sm:flex sm:items-center sm:justify-center"
-                >
-                  {loading ? "Preparing PDF…" : "Send package on WhatsApp (PDF + text)"}
-                </button>
-                <p className="mt-2 text-center text-[11px] text-slate-500">
-                  Downloads a PDF, then opens WhatsApp to Cabzii with this quote. Not a confirmed booking — it shows under Admin → Reports → Enquiries.
-                </p>
+            {otpFailed ? (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <a href={telUrl()} className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+                  Call us
+                </a>
+                <a href={whatsappBookingUrl({ message: "Hi Cabzii, I could not receive the login OTP." })} className="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-400 bg-emerald-50 text-sm font-bold text-emerald-800">
+                  Chat on WhatsApp
+                </a>
               </div>
             ) : null}
           </div>
         )}
 
-        {error ? <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p> : null}
+        {error ? <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert" aria-live="assertive">{error}</p> : null}
         {message && !error ? (
           <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p>
         ) : null}
