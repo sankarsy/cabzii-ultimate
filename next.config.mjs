@@ -1,24 +1,6 @@
 /** @type {import('next').NextConfig} */
 
-// Content-Security-Policy. `unsafe-inline` is required because Next.js injects
-// inline hydration/runtime scripts and styles in the App Router without a nonce.
-// Tighten further with a nonce-based middleware if stricter CSP is needed.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https: http:",
-  "font-src 'self' data:",
-  "connect-src 'self' https: http:",
-  "frame-ancestors 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-  "upgrade-insecure-requests"
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -55,8 +37,12 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      { protocol: "https", hostname: "**" },
-      { protocol: "http", hostname: "**" }
+      { protocol: "https", hostname: "api.cabzii.in" },
+      { protocol: "https", hostname: "cabzii.in" },
+      { protocol: "https", hostname: "www.cabzii.in" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "http", hostname: "localhost" },
+      { protocol: "http", hostname: "127.0.0.1" }
     ]
   },
   experimental: {

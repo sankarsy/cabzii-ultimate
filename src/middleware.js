@@ -46,7 +46,51 @@ function retiredHolidayRedirect(pathname) {
   return null;
 }
 
+function contentSecurityPolicy(nonce) {
+  const isDev = process.env.NODE_ENV !== "production";
+  const scriptSrc = isDev
+    ? `'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline'`
+    : `'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com https://connect.facebook.net`;
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://api.cabzii.in https://cabzii.in https://www.cabzii.in https://images.unsplash.com https://*.tile.openstreetmap.org https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com",
+    "font-src 'self' data:",
+    "connect-src 'self' https://api.cabzii.in http://localhost:8000 https://maps.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "upgrade-insecure-requests"
+  ].join("; ");
+}
+
+function withCsp(response, nonce, requestHeaders) {
+  const csp = contentSecurityPolicy(nonce);
+  if (requestHeaders) {
+    const next = NextResponse.next({ request: { headers: requestHeaders } });
+    next.headers.set("Content-Security-Policy", csp);
+    next.headers.set("x-nonce", nonce);
+    return next;
+  }
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
 export async function middleware(request) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", contentSecurityPolicy(nonce));
+  const response = await routeRequest(request);
+  if (response.headers.get("location") || response.status === 404) {
+    return withCsp(response, nonce);
+  }
+  return withCsp(response, nonce, requestHeaders);
+}
+
+async function routeRequest(request) {
   const { pathname } = request.nextUrl;
 
   // Chrome DevTools probes these URLs. Compiling not-found first in Next 14.2

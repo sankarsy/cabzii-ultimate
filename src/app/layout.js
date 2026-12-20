@@ -3,6 +3,7 @@ import { Figtree, Sora } from "next/font/google";
 import { fetchSiteReviewStats } from "../lib/serverReviewStats";
 import { SITE_ICONS } from "../lib/brandAssets";
 import { DEFAULT_KEYWORDS, HOME_SEO_TITLE, SITE_URL, organizationJsonLd, taxiServiceJsonLd, websiteJsonLd } from "../lib/seo";
+import { headers } from "next/headers";
 import { escapeJsonLd } from "../lib/sanitizeHtml";
 
 const figtree = Figtree({
@@ -67,12 +68,15 @@ async function sitewideStructuredData() {
 
 export default async function RootLayout({ children }) {
   const structuredData = await sitewideStructuredData();
+  const nonce = headers().get("x-nonce") || undefined;
 
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <head>
+        {nonce ? <meta name="csp-nonce" content={nonce} /> : null}
         {process.env.NODE_ENV !== "production" ? (
           <script
+            nonce={nonce}
             dangerouslySetInnerHTML={{
               __html:
                 "try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});caches&&caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});}catch(e){}"
@@ -80,6 +84,7 @@ export default async function RootLayout({ children }) {
           />
         ) : null}
         <script
+          nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: escapeJsonLd(structuredData) }}
         />

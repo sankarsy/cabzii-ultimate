@@ -12,10 +12,16 @@ function hasConfiguredTags() {
   return Boolean(GA4 || GTM || META || ADS);
 }
 
+function cspNonce() {
+  return document.querySelector('meta[name="csp-nonce"]')?.getAttribute("content") || "";
+}
+
 function injectInline(id, source) {
   if (document.getElementById(id)) return;
   const el = document.createElement("script");
   el.id = id;
+  const nonce = cspNonce();
+  if (nonce) el.nonce = nonce;
   el.text = source;
   document.head.appendChild(el);
 }
@@ -25,6 +31,8 @@ function injectSrc(id, src) {
   const el = document.createElement("script");
   el.id = id;
   el.async = true;
+  const nonce = cspNonce();
+  if (nonce) el.nonce = nonce;
   el.src = src;
   document.head.appendChild(el);
 }
