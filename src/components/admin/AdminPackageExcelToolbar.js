@@ -56,7 +56,7 @@ export default function AdminPackageExcelToolbar({
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message || "Failed to load items");
       const rows = Array.isArray(json.data) ? json.data : items;
-      downloadTabExcel(tabKey, rows);
+      await downloadTabExcel(tabKey, rows);
       setMessage(`Downloaded ${rows.length} ${tabKey} row(s) as Excel.`);
     } catch (err) {
       setError(err.message || "Download failed");
@@ -71,7 +71,7 @@ export default function AdminPackageExcelToolbar({
     setMessage("");
     try {
       const all = await fetchAllCatalog();
-      downloadAllPackagesExcel(all);
+      await downloadAllPackagesExcel(all);
       setMessage(
         `Downloaded all packages: ${all.cabs.length} cabs, ${all.drivers.length} drivers.`
       );

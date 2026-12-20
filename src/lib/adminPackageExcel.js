@@ -1,4 +1,6 @@
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
+
+const MAX_EXCEL_BYTES = 2 * 1024 * 1024;
 import {
   CAB_PACKAGE_FIELDS,
   DRIVER_PACKAGE_FIELDS,
@@ -148,74 +150,94 @@ function driverColumns() {
   return [...DRIVER_BASE_COLUMNS, ...pkgPrefixFields("pkg", DRIVER_PACKAGE_FIELDS)];
 }
 
-function rowsToSheet(rows, columns) {
-  const normalized = rows.map((row) => {
-    const out = {};
-    for (const col of columns) {
-      out[col] = row[col] ?? "";
-    }
-    return out;
-  });
-  return XLSX.utils.json_to_sheet(normalized, { header: columns });
-}
-
-export function downloadExcelWorkbook(filename, sheets) {
-  const wb = XLSX.utils.book_new();
-  for (const { name, rows, columns } of sheets) {
-    XLSX.utils.book_append_sheet(wb, rowsToSheet(rows, columns), name.slice(0, 31));
+function cellText(value) {
+  if (value == null) return "";
+  if (typeof value === "object") {
+    if (value.text) return String(value.text);
+    if (value.result != null) return String(value.result);
+    if (Array.isArray(value.richText)) return value.richText.map((part) => part.text || "").join("");
   }
-  XLSX.writeFile(wb, filename);
+  return String(value);
 }
 
-export function downloadTabExcel(tabKey, items) {
+function sheetToRows(sheet) {
+  if (!sheet) return [];
+  const header = [];
+  sheet.getRow(1).eachCell((cell, col) => {
+    header[col] = cellText(cell.value).trim();
+  });
+  const rows = [];
+  sheet.eachRow((row, index) => {
+    if (index === 1) return;
+    const out = {};
+    header.forEach((key, col) => {
+      if (!key) return;
+      out[key] = cellText(row.getCell(col).value);
+    });
+    rows.push(out);
+  });
+  return rows;
+}
+
+export async function downloadExcelWorkbook(filename, sheets) {
+  const wb = new ExcelJS.Workbook();
+  for (const { name, rows, columns } of sheets) {
+    const sheet = wb.addWorksheet(name.slice(0, 31));
+    sheet.columns = columns.map((key) => ({ header: key, key, width: 18 }));
+    for (const row of rows) {
+      const out = {};
+      for (const col of columns) out[col] = row[col] ?? "";
+      sheet.addRow(out);
+    }
+  }
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function downloadTabExcel(tabKey, items) {
   const stamp = new Date().toISOString().slice(0, 10);
   if (tabKey === "cabs") {
-    downloadExcelWorkbook(`cabzii-cabs-${stamp}.xlsx`, [
+    await downloadExcelWorkbook(`cabzii-cabs-${stamp}.xlsx`, [
       { name: EXCEL_SHEETS.cabs, rows: items.map(cabItemToRow), columns: cabColumns() }
     ]);
     return;
   }
   if (tabKey === "drivers") {
-    downloadExcelWorkbook(`cabzii-drivers-${stamp}.xlsx`, [
+    await downloadExcelWorkbook(`cabzii-drivers-${stamp}.xlsx`, [
       { name: EXCEL_SHEETS.drivers, rows: items.map(driverItemToRow), columns: driverColumns() }
     ]);
-    return;
   }
 }
 
-export function downloadAllPackagesExcel({ cabs = [], drivers = [] }) {
+export async function downloadAllPackagesExcel({ cabs = [], drivers = [] }) {
   const stamp = new Date().toISOString().slice(0, 10);
-  downloadExcelWorkbook(`cabzii-all-packages-${stamp}.xlsx`, [
+  await downloadExcelWorkbook(`cabzii-all-packages-${stamp}.xlsx`, [
     { name: EXCEL_SHEETS.cabs, rows: cabs.map(cabItemToRow), columns: cabColumns() },
     { name: EXCEL_SHEETS.drivers, rows: drivers.map(driverItemToRow), columns: driverColumns() }
   ]);
 }
 
-function sheetToRows(sheet) {
-  if (!sheet) return [];
-  return XLSX.utils.sheet_to_json(sheet, { defval: "" });
-}
-
-export function parseExcelFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = new Uint8Array(e.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        resolve({
-          cabs: sheetToRows(wb.Sheets[EXCEL_SHEETS.cabs]),
-          drivers: sheetToRows(wb.Sheets[EXCEL_SHEETS.drivers]),
-          singleSheet: wb.SheetNames.length === 1 ? sheetToRows(wb.Sheets[wb.SheetNames[0]]) : [],
-          sheetNames: wb.SheetNames
-        });
-      } catch (err) {
-        reject(err);
-      }
-    };
-    reader.onerror = () => reject(new Error("Could not read file"));
-    reader.readAsArrayBuffer(file);
-  });
+export async function parseExcelFile(file) {
+  if (!file || file.size > MAX_EXCEL_BYTES) {
+    throw new Error("Excel file must be 2 MB or smaller.");
+  }
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await file.arrayBuffer());
+  const sheetNames = wb.worksheets.map((sheet) => sheet.name);
+  return {
+    cabs: sheetToRows(wb.getWorksheet(EXCEL_SHEETS.cabs)),
+    drivers: sheetToRows(wb.getWorksheet(EXCEL_SHEETS.drivers)),
+    singleSheet: sheetNames.length === 1 ? sheetToRows(wb.worksheets[0]) : [],
+    sheetNames
+  };
 }
 
 export function rowToCabPayload(row) {
