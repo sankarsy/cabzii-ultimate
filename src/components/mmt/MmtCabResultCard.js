@@ -14,7 +14,7 @@ import {
 import { formatCabSeatLabel, inferPassengerSeats } from "../../lib/cabSeats";
 import { cabFuelBadgeClass, cabFuelLabel, cabTypeBucket } from "../../lib/cabListing";
 import { resolveCabImage } from "../../lib/vehicleImages";
-import { cabSlabForTrip } from "../../lib/mmtTrip";
+import { cabSlabForTrip, tripFareHint, tripFareReady } from "../../lib/mmtTrip";
 import { cabBookingPath, cabCatalogPath } from "../../lib/catalogProduct";
 import { FuelIcon, LuggageIcon, PersonIcon, SnowflakeIcon } from "../icons/rscIcons";
 import CatalogCardImage from "./CatalogCardImage";
@@ -52,7 +52,10 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
   const ratingText = formatRating(cab);
   const fuelLabel = cabFuelLabel(cab);
 
-  const href = catalogMode ? cabCatalogPath(cab) : cabBookingPath(cab, trip, displayCity);
+  const fareReady = catalogMode || tripFareReady(trip);
+  const href = catalogMode ? cabCatalogPath(cab) : fareReady ? cabBookingPath(cab, trip, displayCity) : "";
+  const fareHint = tripFareHint(trip);
+  const bookLabel = fareReady ? "Book a ride" : trip?.tripType === "hourly" ? "Select package" : "Add drop";
 
   const trackSelect = () => {
     trackEvent("vehicle_selected", {
@@ -81,23 +84,25 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
 
   if (layout === "fasttrack") {
     const rate = Number(fare?.perKmRate) || Number(slab?.extraKm) || 0;
-    const billedKm =
-      Number(fare?.billedKm) > 0
+    const billedKm = fare?.usesDistance
+      ? Number(fare?.billedKm) > 0
         ? Number(fare.billedKm)
-        : Number(trip?.distanceKm) > 0
-          ? Math.round(Number(trip.distanceKm))
-          : 0;
-    const kmLine =
-      billedKm > 0 && rate > 0
+        : Number(fare?.distanceKm) > 0
+          ? Math.round(Number(fare.distanceKm))
+          : 0
+      : Number(slab?.includedKm) > 0
+        ? Number(slab.includedKm)
+        : 0;
+    const kmLine = !fareReady
+      ? fareHint
+      : billedKm > 0 && rate > 0
         ? `${billedKm} km included. After that ₹${Math.round(rate)}/km`
         : "Quoted fare for this trip";
-    const hasPromo = couponsForTrip(trip).length > 0;
-    return (
-      <Link
-        href={href}
-        onClick={trackSelect}
-        className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:items-center sm:gap-4 sm:p-4"
-      >
+    const hasPromo = fareReady && couponsForTrip(trip).length > 0;
+    const cardClass =
+      "flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:items-center sm:gap-4 sm:p-4";
+    const cardBody = (
+      <>
         <div className="relative flex h-14 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--cabzii-sky)] sm:h-[88px] sm:w-[128px]">
           <CatalogCardImage
             src={imageSrc}
@@ -119,26 +124,56 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500 sm:text-[12px]">{typeLabel}</p>
+          <p className="mt-0.5 hidden text-[11px] text-slate-500 sm:block sm:text-[12px]">{typeLabel}</p>
           {models ? <p className="mt-0.5 text-[11px] font-semibold text-slate-700 sm:text-[12px]">{models}</p> : null}
           <p className="mt-1 text-[11px] leading-snug text-slate-600 sm:text-[12px]">{kmLine}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-[12px]">
+          <p className="mt-0.5 hidden text-[11px] leading-snug text-slate-500 sm:block sm:text-[12px]">
             Time-based cancellation. Driver assigned after you confirm.
           </p>
           <div className="mt-2 flex items-center justify-between gap-2 sm:hidden">
-            <p className="text-[15px] font-extrabold leading-none text-slate-900">{formatINR(total)}</p>
-            <span className="inline-flex min-h-10 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-3.5 py-2 text-[12px] font-bold text-[var(--cabzii-ink)]">
-              Book
+            {fareReady ? (
+              <p className="text-[15px] font-extrabold leading-none text-slate-900">{formatINR(total)}</p>
+            ) : (
+              <span className="sr-only">{fareHint}</span>
+            )}
+            <span
+              className={`inline-flex min-h-10 items-center justify-center rounded-[10px] px-3.5 py-2 text-[12px] font-bold ${
+                fareReady
+                  ? "bg-[var(--cabzii-cta)] text-[var(--cabzii-ink)]"
+                  : "border border-slate-200 bg-slate-50 text-slate-500"
+              }`}
+            >
+              {fareReady ? "Book" : bookLabel}
             </span>
           </div>
         </div>
         <div className="hidden shrink-0 flex-col items-end justify-center gap-1.5 pl-1 sm:flex">
-          <p className="text-[18px] font-extrabold leading-none text-slate-900 sm:text-[20px]">{formatINR(total)}</p>
-          <p className="text-[10px] text-slate-400">Incl. tax where listed</p>
-          <span className="inline-flex min-h-9 min-w-[7.25rem] items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-3 py-2 text-[12px] font-bold text-[var(--cabzii-ink)] hover:brightness-105 sm:min-w-[8.25rem]">
-            Book a ride
+          {fareReady ? (
+            <>
+              <p className="text-[18px] font-extrabold leading-none text-slate-900 sm:text-[20px]">{formatINR(total)}</p>
+              <p className="text-[10px] text-slate-400">Incl. tax where listed</p>
+            </>
+          ) : (
+            <p className="max-w-[9.5rem] text-right text-[12px] font-semibold leading-snug text-slate-500">{fareHint}</p>
+          )}
+          <span
+            className={`inline-flex min-h-9 min-w-[7.25rem] items-center justify-center rounded-[10px] px-3 py-2 text-[12px] font-bold sm:min-w-[8.25rem] ${
+              fareReady
+                ? "bg-[var(--cabzii-cta)] text-[var(--cabzii-ink)] hover:brightness-105"
+                : "border border-slate-200 bg-slate-50 text-slate-500"
+            }`}
+          >
+            {bookLabel}
           </span>
         </div>
+      </>
+    );
+    if (!fareReady) {
+      return <div className={cardClass}>{cardBody}</div>;
+    }
+    return (
+      <Link href={href} onClick={trackSelect} className={cardClass}>
+        {cardBody}
       </Link>
     );
   }
@@ -176,12 +211,9 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
     );
   }
 
-  return (
-    <Link
-      href={href}
-      onClick={trackSelect}
-      className="block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_4px_rgba(15,23,42,0.06)]"
-    >
+  const rowClass = "block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_4px_rgba(15,23,42,0.06)]";
+  const rowBody = (
+    <>
       <div className="flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
         <div className="relative flex h-[72px] w-[96px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--cabzii-sky)] sm:h-[88px] sm:w-[148px]">
           <CatalogCardImage
@@ -215,19 +247,35 @@ export default function MmtCabResultCard({ cab, trip, layout = "row", catalogMod
         <div className="flex shrink-0 flex-col items-end gap-2 pl-1">
           {catalogMode ? (
             <MmtCardPriceBlock {...priceBlockProps} compact />
-          ) : (
+          ) : fareReady ? (
             <>
               <p className="text-[18px] font-extrabold leading-none text-slate-900 sm:text-[22px]">{formatINR(total)}</p>
               <p className="hidden max-w-[9rem] text-right text-[11px] text-slate-500 sm:block">
                 Tolls, parking &amp; GST extra if applicable
               </p>
             </>
+          ) : (
+            <p className="max-w-[9rem] text-right text-[12px] font-semibold leading-snug text-slate-500">{fareHint}</p>
           )}
-          <span className="inline-flex min-h-11 min-w-[7.5rem] items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 py-2 text-[12px] font-bold tracking-wide text-[var(--cabzii-ink)] sm:min-w-[9.5rem] sm:px-5 sm:py-2.5 sm:text-[13px]">
-            Select Cab
+          <span
+            className={`inline-flex min-h-11 min-w-[7.5rem] items-center justify-center rounded-[10px] px-4 py-2 text-[12px] font-bold tracking-wide sm:min-w-[9.5rem] sm:px-5 sm:py-2.5 sm:text-[13px] ${
+              fareReady
+                ? "bg-[var(--cabzii-cta)] text-[var(--cabzii-ink)]"
+                : "border border-slate-200 bg-slate-50 text-slate-500"
+            }`}
+          >
+            {fareReady ? "Select Cab" : bookLabel}
           </span>
         </div>
       </div>
+    </>
+  );
+  if (!fareReady) {
+    return <div className={rowClass}>{rowBody}</div>;
+  }
+  return (
+    <Link href={href} onClick={trackSelect} className={rowClass}>
+      {rowBody}
     </Link>
   );
 }

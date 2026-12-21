@@ -2,7 +2,7 @@ import CityHubMarketplace from "./CityHubMarketplace";
 import CityHubSeoArticle from "./CityHubSeoArticle";
 import CityCabFaqAccordion from "./CityCabFaqAccordion";
 import DynamicPageHub from "../seo/DynamicPageHub";
-import { CityServiceGrid, LinkChips, PlaceGrid, RouteFareGrid, WhyGrid } from "./CityLandingBlocks";
+import { CityServiceGrid, DesktopSeoBlock, LinkChips, PlaceGrid, RouteFareGrid, WhyGrid } from "./CityLandingBlocks";
 import { actingDriverLandingPath, airportTaxiPublicPath } from "../../lib/cityCabPaths";
 import { cityServiceLinks } from "../../lib/cityShowcase";
 import { CalendarCheck, Clock3, IndianRupee, MapPin, ShieldCheck, Smartphone } from "../icons/rscIcons";
@@ -13,7 +13,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [], vehic
 
   return (
     <div>
-      <div className="bg-[#f4f6fa]">
+      <DesktopSeoBlock className="bg-[#f4f6fa]">
         <div className="section-shell pt-6 pb-2 sm:pt-8">
           <p className="text-center text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--cabzii-cta)]">
             Cab booking · {city.name}
@@ -25,7 +25,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [], vehic
             Book reliable and affordable cab services in {city.name} with Cabzii.
           </p>
         </div>
-      </div>
+      </DesktopSeoBlock>
 
       <CityHubMarketplace
         city={city}
@@ -37,6 +37,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [], vehic
         showHero={false}
       />
 
+      <DesktopSeoBlock>
       <RouteFareGrid
         title={`Top Outstation Routes in ${city.name}`}
         subtitle="Approximate starting fares. Live quote depends on date and vehicle. Tolls extra unless listed."
@@ -110,6 +111,7 @@ export default function CityCabLandingPage({ data, cabs = [], quotes = [], vehic
         </div>
         <DynamicPageHub bare onlyIfStored className="mt-8" fallbackPage="cabs" citySlug={city.slug} path={data.path} />
       </section>
+      </DesktopSeoBlock>
     </div>
   );
 }

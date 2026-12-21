@@ -3,7 +3,7 @@ import CityCabFaqAccordion from "./CityCabFaqAccordion";
 import DynamicPageHub from "../seo/DynamicPageHub";
 import SeoPageView from "../seo/SeoPageView";
 import { SeoPageArticle } from "./OutstationPageBelow";
-import { CityServiceGrid, LinkChips, PlaceGrid, RouteFareGrid, WhyGrid } from "./CityLandingBlocks";
+import { CityServiceGrid, DesktopSeoBlock, LinkChips, PlaceGrid, RouteFareGrid, WhyGrid } from "./CityLandingBlocks";
 import { actingDriverLandingPath, airportTaxiPublicPath, cityCabLandingPath } from "../../lib/cityCabPaths";
 import { cityServiceLinks } from "../../lib/cityShowcase";
 import { tunedServiceH1 } from "../../lib/seo/metadataTuning";
@@ -49,7 +49,7 @@ export default function OutstationCabLandingPage({
   return (
     <div>
       <SeoPageView pageType="service" city={city.slug} service={service.slug} />
-      <div className="bg-[#f4f6fa]">
+      <DesktopSeoBlock className="bg-[#f4f6fa]">
         <div className="section-shell pt-6 pb-2 sm:pt-8">
           <p className="text-center text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--cabzii-cta)]">
             Outstation cab · {city.name}
@@ -59,7 +59,7 @@ export default function OutstationCabLandingPage({
           </h1>
           <p className="mx-auto mt-2 max-w-2xl px-2 text-center text-[13px] text-slate-500 sm:px-1 sm:text-sm">{lead}</p>
         </div>
-      </div>
+      </DesktopSeoBlock>
 
       <CityHubMarketplace
         city={city}
@@ -70,6 +70,7 @@ export default function OutstationCabLandingPage({
         showHero={false}
       />
 
+      <DesktopSeoBlock>
       <RouteFareGrid
         title={`Top Outstation Routes in ${city.name}`}
         subtitle="Approximate starting fares. Live quote depends on date and vehicle. Tolls extra unless listed."
@@ -160,6 +161,7 @@ export default function OutstationCabLandingPage({
         </div>
         <DynamicPageHub bare onlyIfStored className="mt-8" fallbackPage="cabs" citySlug={city.slug} path={path} />
       </section>
+      </DesktopSeoBlock>
     </div>
   );
 }

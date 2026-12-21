@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useTodayStr, HydrateSafeDate } from "../../lib/useTodayStr";
 import { useRouter } from "next/navigation";
-import { Car, MapPin, UserRound } from "lucide-react";
 import { X } from "../icons/rscIcons";
 import PlaceAutocomplete from "../PlaceAutocomplete";
 import { SearchIcon, TwoWayIcon } from "../icons";
@@ -33,22 +32,44 @@ const CAB_MODE_TABS = [
   { id: "driver", label: "Driver" }
 ];
 
-const TAB_ICONS = {
-  local: Car,
-  outstation: MapPin,
-  driver: UserRound
-};
-
 function TabGlyph({ id }) {
+  const glyph = "h-6 w-6 shrink-0";
   if (id === "airport") {
     return (
-      <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+      <svg className={glyph} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M21.4 12.7 13.6 9.2V4.4c0-1-.7-1.7-1.6-1.7s-1.6.7-1.6 1.7v4.8L2.6 12.7c-.6.3-.9.8-.9 1.4v.5l8.7-1.6v4.1l-2.2 1.4v1.6l3.8-.9 3.8.9v-1.6l-2.2-1.4v-4.1l8.7 1.6v-.5c0-.6-.3-1.1-.9-1.4Z" />
       </svg>
     );
   }
-  const Icon = TAB_ICONS[id] || Car;
-  return <Icon className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />;
+  if (id === "outstation") {
+    return (
+      <svg className={glyph} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path
+          fillRule="evenodd"
+          d="M12 2.4c-3.7 0-6.7 2.9-6.7 6.6 0 4.7 5.6 11.3 6.3 12.1a.6.6 0 0 0 .8 0c.7-.8 6.3-7.4 6.3-12.1 0-3.7-3-6.6-6.7-6.6Zm0 9.1a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"
+        />
+      </svg>
+    );
+  }
+  if (id === "driver") {
+    return (
+      <svg className={glyph} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M8.2 5.1c.5-1.3 1.9-2.2 3.8-2.2s3.3.9 3.8 2.2l.5 1.3H7.7l.5-1.3Z" />
+        <circle cx="12" cy="9.1" r="2.7" />
+        <path d="M5.2 19.6c.5-3.5 3.2-5.5 6.8-5.5s6.3 2 6.8 5.5c.1.8-.5 1.4-1.3 1.4H6.5c-.8 0-1.4-.6-1.3-1.4Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={glyph} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path
+        fillRule="evenodd"
+        d="M7.4 6.2A2.4 2.4 0 0 1 9.6 4.6h4.8a2.4 2.4 0 0 1 2.2 1.6l1.2 3.2H19.2A1.8 1.8 0 0 1 21 11.2v3.1a1.4 1.4 0 0 1-1.4 1.4h-.7a2.5 2.5 0 0 1-4.8 0H10a2.5 2.5 0 0 1-4.8 0h-.7A1.4 1.4 0 0 1 3 14.3v-3.1a1.8 1.8 0 0 1 1.8-1.8h1.4l1.2-3.2ZM9.5 6.8h5l.8 2.4H8.7l.8-2.4Z"
+      />
+      <circle cx="7.6" cy="16.5" r="1.7" />
+      <circle cx="16.4" cy="16.5" r="1.7" />
+    </svg>
+  );
 }
 
 const HERO_PLACE_INPUT =
@@ -692,7 +713,7 @@ export default function MmtCabSearchWidget({
       className={
         emtLayout
           ? "emt-search-submit cabzii-tap"
-          : "cabzii-btn cabzii-btn-cta cabzii-btn-sm cabzii-tap mx-auto w-auto min-w-[8.5rem] max-w-[10.5rem] justify-center px-4"
+          : "cabzii-btn cabzii-btn-cta cabzii-btn-sm cabzii-tap mx-auto w-auto min-w-[8.5rem] max-w-[10.5rem] cursor-pointer justify-center px-4"
       }
     >
       <SearchIcon className="h-3.5 w-3.5" />

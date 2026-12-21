@@ -66,12 +66,12 @@ export function parseTripSearchParams(searchParams) {
   const direction = get("direction") || "pickup";
   const packageHoursRaw = Number(get("packageHours"));
   const packageHours =
-    tripType === "hourly" ? packageHoursRaw || 8 : packageHoursRaw > 0 ? packageHoursRaw : undefined;
+    tripType === "hourly" ? (packageHoursRaw > 0 ? packageHoursRaw : 0) : packageHoursRaw > 0 ? packageHoursRaw : undefined;
   const city = get("city") || "";
   const packageId =
     get("packageId") || get("package") || cabPackageIdFromTrip({ tripType, roundTrip, packageHours });
 
-  return {
+  return promoteLocalIntercityTrip({
     tripType,
     from,
     to,
@@ -83,11 +83,65 @@ export function parseTripSearchParams(searchParams) {
     packageId,
     city,
     ...readTripCoords(get)
-  };
+  });
 }
 
 export function tripNeedsDrop(tripType) {
   return tripType === "outstation" || tripType === "airport";
+}
+
+/** Local, outstation, and airport searches need a real drop before a fare can be quoted. */
+export function tripNeedsDropLocation(tripType) {
+  return String(tripType || "").toLowerCase() !== "hourly";
+}
+
+function placeKey(value) {
+  return String(value || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+}
+
+/** City name alone is the old hidden default, not a drop the rider chose. */
+export function tripHasChosenDrop(trip) {
+  const to = String(trip?.to || "").trim();
+  if (!to) return false;
+  const kind = String(trip?.tripType || "").toLowerCase();
+  if (kind !== "local") return true;
+  const city = placeKey(trip?.city || trip?.from);
+  return !city || placeKey(to) !== city;
+}
+
+/**
+ * A local search whose drop is another city is an outstation trip.
+ * Chennai → Madurai must use km × rate, not the local 4-hour package.
+ */
+export function promoteLocalIntercityTrip(trip = {}) {
+  if (String(trip?.tripType || "").toLowerCase() !== "local") return trip;
+  if (!tripHasChosenDrop(trip)) return trip;
+  const fromSlug = citySlugFromPlaceLabel(trip.from || trip.city);
+  const toSlug = citySlugFromPlaceLabel(trip.to);
+  if (!fromSlug || !toSlug || fromSlug === toSlug) return trip;
+  return {
+    ...trip,
+    tripType: "outstation",
+    roundTrip: Boolean(trip.roundTrip),
+    packageId: trip.roundTrip ? "outstation_twoway" : "outstation_oneway"
+  };
+}
+
+/** Fare is shown only after a drop is chosen, or after an hourly package is chosen. */
+export function tripFareReady(trip) {
+  if (!String(trip?.from || "").trim()) return false;
+  const kind = String(trip?.tripType || "").toLowerCase();
+  if (kind === "hourly") return Number(trip?.packageHours) > 0;
+  return tripHasChosenDrop(trip);
+}
+
+export function tripFareHint(trip) {
+  return String(trip?.tripType || "").toLowerCase() === "hourly"
+    ? "Select a package to see the fare"
+    : "Select a drop location to see the fare";
 }
 
 export function isValidTripSearch(trip) {
@@ -111,8 +165,12 @@ export function cabResultsHref(trip) {
     if (slug && (!String(trip?.to || "").trim() || toSlug === slug)) return airportTaxiPublicPath(slug);
   }
   if (type === "local") {
+    if (tripHasChosenDrop(trip)) return `/cabs/results?${tripToSearchQuery(trip).toString()}`;
     const slug = citySlugFromPlaceLabel(trip?.from || trip?.city);
     if (slug) return cityCabLandingPath(slug);
+  }
+  if (type === "hourly" && Number(trip?.packageHours) > 0) {
+    return `/cabs/results?${tripToSearchQuery(trip).toString()}`;
   }
   return `/cabs/results?${tripToSearchQuery(trip).toString()}`;
 }

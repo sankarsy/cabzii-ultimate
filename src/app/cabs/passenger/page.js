@@ -11,7 +11,10 @@ import { mergeTripDistance } from "../../../lib/mergeTripDistance";
 import { appendTripCoords } from "../../../lib/tripCoords";
 import { useTripRoute } from "../../../lib/useTripRoute";
 import { getCabDisplayTitle, getCabPackageLine, getCabVehicleName } from "../../../lib/catalogDisplay";
-import { cabSlabForTrip, parseTripSearchParams, tripToSearchQuery } from "../../../lib/mmtTrip";
+import { cabSlabForTrip, parseTripSearchParams, tripFareHint, tripFareReady, tripToSearchQuery } from "../../../lib/mmtTrip";
+import { citySlugFromPlaceLabel } from "../../../lib/seo/outstationPaths";
+import { lookupKnownRouteTripData } from "../../../lib/seo/routeCatalog";
+import Link from "next/link";
 import { trackEvent } from "../../../lib/analytics";
 import { beaconSeoEvent } from "../../../lib/seoAttribution";
 import { upsertEnquiry } from "../../../lib/enquiryCapture";
@@ -23,7 +26,17 @@ function PassengerContent() {
   const searchParams = useSearchParams();
   const tripParsed = parseTripSearchParams(searchParams);
   const { route } = useTripRoute(tripParsed);
-  const routedTrip = useMemo(() => mergeTripDistance(tripParsed, route), [tripParsed, route]);
+  const routedTrip = useMemo(() => {
+    const merged = mergeTripDistance(tripParsed, route) || tripParsed;
+    if (Number(merged.distanceKm) > 0) return merged;
+    if (String(merged.tripType || "").toLowerCase() !== "outstation") return merged;
+    const catalog = lookupKnownRouteTripData(
+      citySlugFromPlaceLabel(merged.from),
+      citySlugFromPlaceLabel(merged.to)
+    );
+    if (catalog?.km > 0) return { ...merged, distanceKm: catalog.km };
+    return merged;
+  }, [tripParsed, route]);
   const categoryFares = useCategoryRouteFares(routedTrip);
   const trip = useMemo(
     () => (categoryFares ? { ...routedTrip, categoryFares } : routedTrip),
@@ -100,6 +113,10 @@ function PassengerContent() {
 
   async function handleContinue() {
     setError("");
+    if (!tripFareReady(trip)) {
+      setError(tripFareHint(trip));
+      return;
+    }
     if (!name.trim() || !phone.trim()) {
       setError("Enter passenger name and mobile number.");
       return;
@@ -206,6 +223,21 @@ function PassengerContent() {
 
   if (!cab) {
     return <div className="py-16 text-center text-rose-600">{error || "Cab not found"}</div>;
+  }
+
+  if (!tripFareReady(trip)) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <p className="text-base font-semibold text-slate-800">{tripFareHint(trip)}</p>
+        <p className="mt-2 text-sm text-slate-500">The fare appears after the trip details are complete.</p>
+        <Link
+          href="/cabs"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--cabzii-cta)] px-5 text-sm font-bold text-[var(--cabzii-ink)]"
+        >
+          Back to cabs
+        </Link>
+      </div>
+    );
   }
 
   return (

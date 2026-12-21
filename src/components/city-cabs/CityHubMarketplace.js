@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import CityCabBookingWidget from "./CityCabBookingWidget";
 import TaxiContactCard from "./TaxiContactCard";
 import MmtCabResults from "../mmt/MmtCabResults";
-import CabResultsModifyBar from "../mmt/CabResultsModifyBar";
 import { extractCabList } from "../../lib/apiClient";
 import { mergeTripDistance } from "../../lib/mergeTripDistance";
 import { useTripRoute } from "../../lib/useTripRoute";
@@ -18,7 +17,14 @@ import { cabMatchesVehicle } from "../../lib/catalogProduct";
 import { coordsForPlaceLabel } from "../../lib/indiaCityCoords";
 import { lookupKnownRouteTripData } from "../../lib/seo/routeCatalog";
 import { buildFareSlabs } from "../../lib/cabFare";
-import { cabResultsHref, cabSlabForTrip, isValidTripSearch } from "../../lib/mmtTrip";
+import {
+  cabResultsHref,
+  cabSlabForTrip,
+  isValidTripSearch,
+  promoteLocalIntercityTrip,
+  tripFareReady,
+  tripHasChosenDrop
+} from "../../lib/mmtTrip";
 import { resolveCabTripFare } from "../../lib/distanceFare";
 
 function citySlug(name) {
@@ -30,11 +36,20 @@ function citySlug(name) {
 }
 
 function withCityCoords(trip = {}) {
-  const next = { ...trip };
+  const next = { ...promoteLocalIntercityTrip(trip) };
   const kind = String(next.tripType || "").toLowerCase();
   if (kind === "local" || kind === "airport") {
     next.packageHours = 4;
     if (!next.packageId) next.packageId = "local_4hr";
+  }
+  if (kind === "local" && next.to && !tripHasChosenDrop(next)) {
+    next.to = "";
+    next.toLat = undefined;
+    next.toLng = undefined;
+  }
+  if (kind === "hourly" && !(Number(next.packageHours) > 0)) {
+    next.packageHours = 0;
+    next.packageId = "";
   }
   if (next.fromLat == null) {
     const hit = coordsForPlaceLabel(next.from);
@@ -99,8 +114,10 @@ export default function CityHubMarketplace({
   function handleSearch(nextTrip) {
     const next = withCityCoords(nextTrip);
     setSearchTrip(next);
+    if (vehicle || !tripFareReady(next)) return;
     const href = cabResultsHref(next);
-    if (href && !href.startsWith("/cabs/results") && href !== pathname) {
+    const type = String(next.tripType || "").toLowerCase();
+    if ((type === "outstation" || type === "airport") && href && !href.startsWith("/cabs/results") && href !== pathname) {
       router.push(href);
     }
   }
@@ -111,6 +128,7 @@ export default function CityHubMarketplace({
   const routedTrip = useMemo(() => {
     const merged = mergeTripDistance(searchTrip, route) || searchTrip;
     if (Number(merged.distanceKm) > 0) return merged;
+    if (String(merged.tripType || "").toLowerCase() !== "outstation") return merged;
     const catalog = lookupKnownRouteTripData(citySlug(merged.from), citySlug(merged.to));
     if (catalog?.km > 0) return { ...merged, distanceKm: catalog.km };
     return merged;
@@ -221,24 +239,17 @@ export default function CityHubMarketplace({
     setSearchTrip({
       ...searchTrip,
       tripType: showAirport ? "airport" : "local",
-      from: area,
-      to: showAirport ? dropLabel : city.name,
+      from: city.name,
+      to: showAirport ? dropLabel : area,
       city: city.name,
       roundTrip: false
     });
   }
 
-  const compactMobileSearch = searchReady;
-
   return (
     <div id="cabs" className="cabzii-hub-marketplace bg-[#f4f6fa] pb-6 lg:pb-8">
-      {compactMobileSearch ? (
-        <div className="lg:hidden">
-          <CabResultsModifyBar initialTrip={searchTrip} mobileOnly />
-        </div>
-      ) : null}
       {showHero ? (
-        <div className={`section-shell pt-6 pb-2 sm:pt-8 ${compactMobileSearch ? "hidden lg:block" : ""}`}>
+        <div className="cabzii-seo-mobile-keep section-shell pt-6 pb-2 sm:pt-8">
           <h1 className="px-1 text-center text-lg font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl md:text-[1.75rem]">
             {heroTitle ||
               (isPair ? `Cabzii ${fromName} To ${toName} Taxi Service` : `Cab booking in ${fromName}`)}
@@ -247,7 +258,7 @@ export default function CityHubMarketplace({
             <p className="mx-auto mt-2 max-w-3xl px-1 text-center text-sm text-slate-500">
               {fromName} to {toName}: {distanceKm ? `${distanceKm} km` : "…"}
               {distanceKm && trip?.roundTrip ? ` each way · ${distanceKm * 2} km round trip` : distanceKm ? " one way" : ""}
-              {fareFrom > 0 ? ` | fare from ₹${formatInr(fareFrom)}` : ""}
+              {tripFareReady(trip) && fareFrom > 0 ? ` | fare from ₹${formatInr(fareFrom)}` : ""}
             </p>
           ) : (
             <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-sm text-slate-500">
@@ -257,7 +268,7 @@ export default function CityHubMarketplace({
         </div>
       ) : null}
       <div className="section-shell grid gap-3 py-3 sm:gap-4 sm:py-4 sm:pl-20 lg:grid-cols-[minmax(17rem,20.5rem)_minmax(0,1fr)] lg:grid-rows-1 lg:py-5 xl:pl-6">
-        <aside className={`min-w-0 space-y-3 lg:row-start-1 ${compactMobileSearch ? "hidden lg:block" : ""}`}>
+        <aside className="min-w-0 space-y-3 lg:row-start-1">
           <CityCabBookingWidget
             cityName={city.name}
             defaultFrom={searchTrip.from || city.name}
@@ -335,7 +346,7 @@ export default function CityHubMarketplace({
           </div>
         </div>
 
-        <div className="min-w-0 space-y-3 lg:hidden">
+        <div className="cabzii-seo-mobile-keep min-w-0 space-y-3 lg:hidden">
           <TaxiContactCard cityName={city.name} />
           {localAreas.length ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

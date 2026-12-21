@@ -2,6 +2,7 @@ import { routeToTrip } from "../../lib/routeTrip";
 import Breadcrumbs from "./Breadcrumbs";
 import SeoRouteCabListing from "./SeoRouteCabListing";
 import OutstationPageBelow, { SeoPageArticle } from "../city-cabs/OutstationPageBelow";
+import { DesktopSeoBlock } from "../city-cabs/CityLandingBlocks";
 import ChennaiClusterLinks from "./ChennaiClusterLinks";
 import SeoPageView from "./SeoPageView";
 import { cityCabLandingPath } from "../../lib/cityCabPaths";
@@ -35,6 +36,7 @@ export default function RouteLandingPage({ route, faqs, extraBody = "", cabs = [
 
       <SeoRouteCabListing initialTrip={trip} initialCabs={cabs} />
 
+      <DesktopSeoBlock>
       <OutstationPageBelow fromName={fromCity.name} fromSlug={fromCity.slug} toName={toCity.name} faqs={faqs}>
         <div>
           <SeoPageArticle html={extraBody} />
@@ -43,6 +45,7 @@ export default function RouteLandingPage({ route, faqs, extraBody = "", cabs = [
           ) : null}
         </div>
       </OutstationPageBelow>
+      </DesktopSeoBlock>
     </div>
   );
 }

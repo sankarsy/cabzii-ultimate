@@ -3,7 +3,7 @@ import CityCabFaqAccordion from "./CityCabFaqAccordion";
 import Breadcrumbs from "../seo/Breadcrumbs";
 import DynamicPageHub from "../seo/DynamicPageHub";
 import AirportSeoArticle from "./AirportSeoArticle";
-import { CAB_TRUST, LinkChips, TrustStrip } from "./CityLandingBlocks";
+import { CAB_TRUST, DesktopSeoBlock, LinkChips, TrustStrip } from "./CityLandingBlocks";
 import { actingDriverLandingPath, airportTaxiPublicPath, cityCabLandingPath } from "../../lib/cityCabPaths";
 
 export default function AirportCabLandingPage({ data, cabs = [], quotes = [] }) {
@@ -12,7 +12,7 @@ export default function AirportCabLandingPage({ data, cabs = [], quotes = [] }) 
 
   return (
     <div>
-      <div className="border-b border-slate-200 bg-white">
+      <DesktopSeoBlock className="border-b border-slate-200 bg-white">
         <div className="section-shell py-5 sm:py-7">
           <Breadcrumbs
             items={[
@@ -29,9 +29,10 @@ export default function AirportCabLandingPage({ data, cabs = [], quotes = [] }) 
           </h1>
           <p className="mx-auto mt-2 max-w-2xl px-1 text-center text-xs text-slate-600 sm:text-sm">{data.lead}</p>
         </div>
-      </div>
+      </DesktopSeoBlock>
 
       <SeoRouteCabListing initialTrip={data.bookingTrip} initialCabs={cabs} showHero={false} />
+      <DesktopSeoBlock>
       <TrustStrip items={CAB_TRUST} />
 
       <AirportSeoArticle
@@ -65,6 +66,7 @@ export default function AirportCabLandingPage({ data, cabs = [], quotes = [] }) 
         </div>
         <DynamicPageHub bare onlyIfStored className="mt-8" fallbackPage="cabs" citySlug={city.slug} path={data.path} />
       </section>
+      </DesktopSeoBlock>
     </div>
   );
 }

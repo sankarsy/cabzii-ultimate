@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { applyDistanceToTrip, fetchTripDistance } from "../../lib/fetchTripDistance";
 import { coordsForPlaceLabel } from "../../lib/indiaCityCoords";
-import { cabResultsHref, todayStr, tripNeedsDrop } from "../../lib/mmtTrip";
+import { cabResultsHref, todayStr, tripNeedsDrop, tripNeedsDropLocation } from "../../lib/mmtTrip";
 import { addDays } from "../../lib/emt/heroDates";
 import { useTodayStr } from "../../lib/useTodayStr";
 import { trackEvent } from "../../lib/analytics";
@@ -54,7 +54,7 @@ function fillCityCoords(trip) {
   return trip;
 }
 
-export function useCabModifySearch(initialTrip) {
+export function useCabModifySearch(initialTrip, onSearch) {
   const router = useRouter();
   const today = useTodayStr();
   const [optionId, setOptionId] = useState(() => tripOptionId(initialTrip));
@@ -62,7 +62,9 @@ export function useCabModifySearch(initialTrip) {
   const [drop, setDrop] = useState(initialTrip?.to || "");
   const [fromCoords, setFromCoords] = useState(null);
   const [toCoords, setToCoords] = useState(null);
-  const [packageHours, setPackageHours] = useState(initialTrip?.packageHours || 8);
+  const [packageHours, setPackageHours] = useState(() =>
+    initialTrip?.tripType === "hourly" ? Number(initialTrip.packageHours) || 0 : 0
+  );
   const [date, setDate] = useState(initialTrip?.date || "");
   const [returnDate, setReturnDate] = useState("");
   const [time, setTime] = useState(initialTrip?.time || "09:00");
@@ -70,7 +72,8 @@ export function useCabModifySearch(initialTrip) {
   const [searching, setSearching] = useState(false);
 
   const option = TRIP_OPTIONS.find((o) => o.id === optionId) || TRIP_OPTIONS[0];
-  const needsDrop = tripNeedsDrop(option.tripType);
+  const needsDrop = tripNeedsDropLocation(option.tripType);
+  const needsRoute = tripNeedsDrop(option.tripType);
   const showPackage = option.tripType === "hourly";
 
   useEffect(() => {
@@ -78,7 +81,7 @@ export function useCabModifySearch(initialTrip) {
     setOptionId(tripOptionId(initialTrip));
     setPickup(initialTrip.from || "");
     setDrop(initialTrip.to || "");
-    setPackageHours(initialTrip.packageHours || 8);
+    setPackageHours(initialTrip.tripType === "hourly" ? Number(initialTrip.packageHours) || 0 : 0);
     setDate(initialTrip.date || todayStr());
     setTime(initialTrip.time || "09:00");
     if (initialTrip.roundTrip) {
@@ -131,9 +134,15 @@ export function useCabModifySearch(initialTrip) {
       setError("Enter drop location.");
       return false;
     }
+    if (showPackage && !(Number(packageHours) > 0)) {
+      setError("Select a package.");
+      return false;
+    }
 
     trip.from = pickup.trim();
     trip.to = needsDrop ? drop.trim() : "";
+    trip.city = trip.from;
+    if (showPackage) trip.packageHours = Number(packageHours);
     if (fromCoords?.lat != null) trip.fromLat = fromCoords.lat;
     if (fromCoords?.lng != null) trip.fromLng = fromCoords.lng;
     if (toCoords?.lat != null) trip.toLat = toCoords.lat;
@@ -141,7 +150,7 @@ export function useCabModifySearch(initialTrip) {
     fillCityCoords(trip);
 
     let nextTrip = trip;
-    if (needsDrop && trip.from && trip.to) {
+    if (needsRoute && trip.from && trip.to) {
       setSearching(true);
       try {
         nextTrip = applyDistanceToTrip(trip, await fetchTripDistance(trip));
@@ -158,6 +167,10 @@ export function useCabModifySearch(initialTrip) {
       route: [nextTrip.from, nextTrip.to].filter(Boolean).join(" → "),
       cta_location: "cab_results_modify_bar"
     });
+    if (onSearch) {
+      onSearch(nextTrip);
+      return true;
+    }
     router.push(cabResultsHref(nextTrip));
     return true;
   }

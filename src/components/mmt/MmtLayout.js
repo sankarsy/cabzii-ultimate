@@ -23,7 +23,11 @@ export default function MmtLayout({ children, className = "" }) {
       )}
       <div className={`cabzii-home-header-spacer shrink-0 ${hideSpacer}`} aria-hidden />
       <div className="min-h-min grow">{children}</div>
-      {hideFooter ? null : <MmtFooter />}
+      {hideFooter ? null : (
+        <div className="cabzii-seo-mobile-keep">
+          <MmtFooter />
+        </div>
+      )}
     </div>
   );
 }

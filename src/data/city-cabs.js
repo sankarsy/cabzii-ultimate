@@ -123,7 +123,7 @@ export function buildCityCabData(city) {
     bookingTrip: {
       tripType: "local",
       from: name,
-      to: name,
+      to: "",
       date: todayStr(),
       time: "09:00",
       roundTrip: false,

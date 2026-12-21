@@ -24,10 +24,10 @@ function Cell({ label, children, className = "" }) {
   );
 }
 
-export default function CabResultsModifyBar({ initialTrip, mobileOnly = false }) {
+export default function CabResultsModifyBar({ initialTrip, mobileOnly = false, onSearch }) {
   const router = useRouter();
   const mounted = useHasMounted();
-  const search = useCabModifySearch(initialTrip);
+  const search = useCabModifySearch(initialTrip, onSearch);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const routeLabel = search.needsDrop
@@ -132,11 +132,14 @@ export default function CabResultsModifyBar({ initialTrip, mobileOnly = false })
             {search.showPackage ? (
               <Cell label="Package" className="w-44 shrink-0">
                 <select
-                  value={search.packageHours}
-                  onChange={(e) => search.setPackageHours(Number(e.target.value))}
+                  value={search.packageHours || ""}
+                  onChange={(e) => search.setPackageHours(Number(e.target.value) || 0)}
                   className="w-full bg-transparent text-[13px] font-bold text-white outline-none"
                   aria-label="Hourly package"
                 >
+                  <option value="" className="text-slate-900">
+                    Select package
+                  </option>
                   {HOURLY_PACKAGES.map((p) => (
                     <option key={p.hours} value={p.hours} className="text-slate-900">
                       {p.label}
@@ -181,7 +184,7 @@ export default function CabResultsModifyBar({ initialTrip, mobileOnly = false })
               type="button"
               onClick={search.handleSearch}
               disabled={search.searching}
-              className="h-11 min-w-28 shrink-0 rounded-xl bg-[var(--cabzii-cta)] px-6 text-xs font-extrabold uppercase tracking-wide text-white shadow-md hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
+              className="h-11 min-w-28 shrink-0 cursor-pointer rounded-xl bg-[var(--cabzii-cta)] px-6 text-xs font-extrabold uppercase tracking-wide text-white shadow-md hover:bg-[var(--cabzii-cta-hover)] disabled:cursor-wait disabled:opacity-70"
             >
               {search.searching ? "…" : "Search"}
             </button>

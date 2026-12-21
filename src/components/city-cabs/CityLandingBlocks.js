@@ -5,6 +5,11 @@ import { APPROX_PRICE_LABEL } from "../../lib/approxPrice";
 import { ORG_ADDRESS, ORG_EMAIL, ORG_PHONE, ORG_MAPS_URL } from "../../lib/seo/constants";
 import { formatInrCurrency } from "../../lib/formatInr";
 
+/** Visible from the large breakpoint. On mobile the same markup stays in the page for search. */
+export function DesktopSeoBlock({ children, className = "" }) {
+  return <div className={`cabzii-seo-mobile-keep ${className}`.trim()}>{children}</div>;
+}
+
 export function LinkChips({ items }) {
   if (!items?.length) return null;
   return (

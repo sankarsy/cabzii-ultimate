@@ -197,11 +197,12 @@ export default function CabResultsSearchSheet({ open, onClose, search }) {
           <div className="mt-3 rounded-xl bg-[#f2f3f5] px-3.5 py-2.5">
             <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Package</span>
             <select
-              value={search.packageHours}
-              onChange={(e) => search.setPackageHours(Number(e.target.value))}
+              value={search.packageHours || ""}
+              onChange={(e) => search.setPackageHours(Number(e.target.value) || 0)}
               className="mt-0.5 w-full bg-transparent text-[16px] font-extrabold text-slate-900 outline-none"
               aria-label="Hourly package"
             >
+              <option value="">Select package</option>
               {HOURLY_PACKAGES.map((p) => (
                 <option key={p.hours} value={p.hours}>
                   {p.label}
@@ -254,7 +255,7 @@ export default function CabResultsSearchSheet({ open, onClose, search }) {
           type="button"
           onClick={submit}
           disabled={search.searching}
-          className="mt-5 h-12 w-full rounded-xl bg-[var(--cabzii-cta)] text-[15px] font-extrabold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
+          className="mt-5 h-12 w-full cursor-pointer rounded-xl bg-[var(--cabzii-cta)] text-[15px] font-extrabold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:cursor-wait disabled:opacity-70"
         >
           {search.searching ? "…" : "Search"}
         </button>

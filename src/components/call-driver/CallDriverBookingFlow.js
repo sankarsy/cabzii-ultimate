@@ -16,9 +16,9 @@ import { loadCheckoutDraft, saveCheckoutDraft } from "../../lib/checkoutStorage"
 import { upsertEnquiry } from "../../lib/enquiryCapture";
 import { formatInrCurrency } from "../../lib/formatInr";
 import { inputBaseClass, typo } from "../../lib/typography";
-import { SEARCH_FIELD_ICONS, SEARCH_FIELD_ICON_CHIPS } from "../icons/heroIcons";
 import { Check } from "../icons/rscIcons";
 import { formatEmtDate, formatTime12 } from "../../lib/emt/heroDates";
+import { citySlugFromPlaceLabel } from "../../lib/seo/outstationPaths";
 
 const inputCls = `${inputBaseClass} max-sm:min-h-12`;
 const areaCls = `${inputBaseClass} h-auto min-h-[4.5rem] py-2.5`;
@@ -38,6 +38,24 @@ const SERVICE_HINTS = {
   corporate: "Office and event drivers · quoted from your schedule",
   valet: "Approx. from ₹600 / driver · 5 hrs min · 1 supervisor per 10 drivers"
 };
+const SERVICE_FACTS = {
+  local: ["From ₹450", "3 hrs min", "Extra ₹100/hr", "Night ₹100 after 10:15 PM"],
+  outstation: ["Return from ₹1,500/day", "Stay extra", "One-way from ₹1,700", "Bus fare included"],
+  airport: ["From ₹450", "3 hrs min", "Extra ₹100/hr", "Your car at the airport"],
+  school: ["From ₹22,000/month", "Quote after you submit"],
+  corporate: ["Quoted from your schedule"],
+  valet: ["From ₹600 / driver", "5 hrs min", "1 supervisor per 10 drivers"]
+};
+function PickupDot() {
+  return <span className="block h-2.5 w-2.5 rounded-full bg-emerald-500" />;
+}
+
+function DropDot() {
+  return <span className="block h-2.5 w-2.5 rounded-full bg-rose-500" />;
+}
+
+const DOT_SLOT = "flex h-7 w-7 items-center justify-center";
+
 function Field({ label, children, className = "", hint = "" }) {
   return (
     <label className={`block ${className}`}>
@@ -83,11 +101,17 @@ function ChoiceCard({ selected, onClick, title, subtitle }) {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl border p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 ${
-        selected ? "border-[var(--cabzii-brand)] bg-[var(--cabzii-sky)]" : "border-slate-200 bg-white hover:border-slate-300"
+      aria-pressed={selected}
+      className={`cabzii-tap min-h-[4.5rem] cursor-pointer rounded-xl border p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cabzii-brand)] focus-visible:ring-offset-2 ${
+        selected
+          ? "border-[var(--cabzii-brand)] bg-[var(--cabzii-sky)]"
+          : "border-slate-200 bg-white hover:border-slate-300"
       }`}
     >
-      <span className="block text-sm font-bold text-slate-900">{title}</span>
+      <span className="flex items-start justify-between gap-2">
+        <span className="block text-sm font-bold text-slate-900">{title}</span>
+        {selected ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cabzii-brand)]" strokeWidth={2.4} aria-hidden /> : null}
+      </span>
       <span className="mt-0.5 block text-xs leading-snug text-slate-600">{subtitle}</span>
     </button>
   );
@@ -149,10 +173,12 @@ function SummaryRow({ label, value }) {
 
 function FareBreakdown({ quote, serviceId }) {
   if (!quote) {
+    const facts = SERVICE_FACTS[serviceId] || [];
     return (
-      <div className="py-2">
+      <div>
         <p className="text-sm font-bold text-slate-900">Estimated fare</p>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+        {facts[0] ? <p className="mt-2 text-[1.75rem] font-extrabold leading-none tracking-tight text-slate-900">{facts[0]}</p> : null}
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Add pickup, drop, date and hours, then tap See fare.
         </p>
       </div>
@@ -233,6 +259,29 @@ export default function CallDriverBookingFlow() {
   }, [serviceId]);
 
   const patch = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  useEffect(() => {
+    if (serviceId !== "local") return;
+    const fromSlug = citySlugFromPlaceLabel(form.pickup);
+    const toSlug = citySlugFromPlaceLabel(form.drop);
+    if (!fromSlug || !toSlug || fromSlug === toSlug) return;
+    saveCheckoutDraft({
+      pickup: form.pickup,
+      drop: form.drop,
+      date: form.date,
+      pickupTime: form.pickupTime,
+      customerName: form.customerName,
+      phone: form.phone,
+      email: form.email
+    });
+    const next = new URLSearchParams();
+    next.set("service", "outstation");
+    if (form.pickup.trim()) next.set("pickup", form.pickup.trim());
+    if (form.drop.trim()) next.set("drop", form.drop.trim());
+    if (form.date) next.set("date", form.date);
+    if (form.pickupTime) next.set("time", form.pickupTime);
+    router.replace(`/call-driver/book?${next.toString()}`);
+  }, [serviceId, form.pickup, form.drop, form.date, form.pickupTime, form.customerName, form.phone, form.email, router]);
 
   const outstationDays = useMemo(() => {
     if (serviceId !== "outstation" || form.tripMode === "one_way") return 1;
@@ -583,21 +632,29 @@ export default function CallDriverBookingFlow() {
   return (
     <div className="bg-[#f4f6fa] pb-28 lg:pb-12">
       <div className="section-shell pt-5 sm:pl-20 sm:pt-6 xl:pl-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <Link href="/call-driver" className="text-sm font-semibold text-[var(--cabzii-brand)] hover:underline">
               All Call Driver services
             </Link>
-            <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-slate-900">{service.title}</h1>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">{SERVICE_HINTS[serviceId] || service.blurb}</p>
+            <h1 className="mt-2 text-[1.75rem] font-extrabold leading-tight tracking-tight text-slate-900">{service.title}</h1>
+            <p className="sr-only">{SERVICE_HINTS[serviceId] || service.blurb}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {(SERVICE_FACTS[serviceId] || []).map((fact) => (
+                <li key={fact} className="rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-slate-700 ring-1 ring-slate-200">
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="text-sm font-semibold text-slate-500">
-            <span className={step === 1 ? "text-[var(--cabzii-brand)]" : ""}>Trip</span>
-            <span className="mx-2 text-slate-300" aria-hidden>
-              ·
-            </span>
-            <span className={step === 2 ? "text-[var(--cabzii-brand)]" : ""}>{service.quoteOnly ? "Request" : "Fare"}</span>
-          </p>
+          <ol className="flex items-center gap-2 text-sm font-semibold" aria-label="Booking steps">
+            <li className={`rounded-full px-3 py-1 ${step === 1 ? "bg-[var(--cabzii-brand)] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+              Trip
+            </li>
+            <li className={`rounded-full px-3 py-1 ${step === 2 ? "bg-[var(--cabzii-brand)] text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+              {service.quoteOnly ? "Request" : "Fare"}
+            </li>
+          </ol>
         </div>
       </div>
 
@@ -617,7 +674,34 @@ export default function CallDriverBookingFlow() {
                   }}
                 >
                   <Section divided title="Trip" hint="Pickup, drop, date and hours.">
-                  {serviceId === "valet" ? (
+                  {serviceId === "local" || serviceId === "outstation" ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <PlaceAutocomplete
+                        label="Pickup location"
+                        value={form.pickup}
+                        onChange={(v) => patch("pickup", v)}
+                        onResolved={(area) => {
+                          if (area?.label) patch("pickup", area.label);
+                        }}
+                        allowCurrentLocation
+                        placeholder="Search pickup address"
+                        leadingIcon={PickupDot}
+                        leadingIconClassName={DOT_SLOT}
+                      />
+                      <PlaceAutocomplete
+                        label="Destination"
+                        value={form.drop}
+                        onChange={(v) => patch("drop", v)}
+                        onResolved={(area) => {
+                          if (area?.label) patch("drop", area.label);
+                        }}
+                        allowCurrentLocation={false}
+                        placeholder="Search drop location"
+                        leadingIcon={DropDot}
+                        leadingIconClassName={DOT_SLOT}
+                      />
+                    </div>
+                  ) : serviceId === "valet" ? (
                     <Field label="Event / location">
                       <input
                         className={inputCls}
@@ -636,8 +720,8 @@ export default function CallDriverBookingFlow() {
                       }}
                       allowCurrentLocation
                       placeholder="Search pickup address"
-                      leadingIcon={SEARCH_FIELD_ICONS.pickup}
-                      leadingIconClassName={SEARCH_FIELD_ICON_CHIPS.pickup}
+                      leadingIcon={PickupDot}
+                      leadingIconClassName={DOT_SLOT}
                     />
                   )}
 
@@ -682,23 +766,8 @@ export default function CallDriverBookingFlow() {
                       }}
                       allowCurrentLocation={false}
                       placeholder="School name or address"
-                      leadingIcon={SEARCH_FIELD_ICONS.drop}
-                      leadingIconClassName={SEARCH_FIELD_ICON_CHIPS.drop}
-                    />
-                  ) : null}
-
-                  {serviceId !== "valet" && serviceId !== "airport" && serviceId !== "school" && serviceId !== "corporate" ? (
-                    <PlaceAutocomplete
-                      label="Destination"
-                      value={form.drop}
-                      onChange={(v) => patch("drop", v)}
-                      onResolved={(area) => {
-                        if (area?.label) patch("drop", area.label);
-                      }}
-                      allowCurrentLocation={false}
-                      placeholder="Search drop location"
-                      leadingIcon={SEARCH_FIELD_ICONS.drop}
-                      leadingIconClassName={SEARCH_FIELD_ICON_CHIPS.drop}
+                      leadingIcon={DropDot}
+                      leadingIconClassName={DOT_SLOT}
                     />
                   ) : null}
 
@@ -713,6 +782,7 @@ export default function CallDriverBookingFlow() {
                     </Field>
                   ) : null}
 
+                  <div className="rounded-xl bg-[#f4f6fa] p-3">
                   <div className={`grid grid-cols-1 gap-3 ${hourChips.length ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                     <Field label={serviceId === "outstation" ? "Travel date" : "Date"}>
                       <input
@@ -745,6 +815,7 @@ export default function CallDriverBookingFlow() {
                         </select>
                       </Field>
                     ) : null}
+                  </div>
                   </div>
 
                   {serviceId === "outstation" ? (
@@ -850,21 +921,6 @@ export default function CallDriverBookingFlow() {
                           value={form.vehicleModel}
                           onChange={(e) => patch("vehicleModel", e.target.value)}
                           placeholder="e.g. Dzire, Innova"
-                        />
-                      </Field>
-                    </Section>
-                  ) : null}
-
-                  {serviceId === "outstation" && form.tripMode !== "one_way" ? (
-                    <Section divided title="Distance">
-                      <Field label="Estimated KM (optional)">
-                        <input
-                          type="number"
-                          min={0}
-                          className={inputCls}
-                          value={form.estimatedKm}
-                          onChange={(e) => patch("estimatedKm", e.target.value)}
-                          placeholder="Highway km, if you know it"
                         />
                       </Field>
                     </Section>
@@ -1072,7 +1128,7 @@ export default function CallDriverBookingFlow() {
                     type="button"
                     disabled={quoting}
                     onClick={continueToQuote}
-                    className="mt-3 flex h-12 w-full items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
+                    className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] text-[15px] font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)] disabled:opacity-70"
                   >
                     {primaryLabel}
                   </button>
@@ -1107,7 +1163,7 @@ export default function CallDriverBookingFlow() {
               type="button"
               disabled={quoting}
               onClick={continueToQuote}
-              className="flex min-h-12 flex-1 items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)] disabled:opacity-70"
+              className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--cabzii-cta)] px-4 text-[15px] font-bold text-[var(--cabzii-ink)] disabled:opacity-70"
             >
               {quoting ? "Calculating…" : service.quoteOnly ? "Continue" : "See fare"}
             </button>

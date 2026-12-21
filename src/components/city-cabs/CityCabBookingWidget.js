@@ -36,7 +36,7 @@ function toEngineTrip({ tripKind, from, to, date, time, cityName, packageHours, 
     return {
       tripType: "hourly",
       from,
-      to: to || cityName,
+      to: "",
       date,
       time: pickupTime,
       roundTrip: false,
@@ -58,12 +58,12 @@ function toEngineTrip({ tripKind, from, to, date, time, cityName, packageHours, 
   return {
     tripType: "local",
     from,
-    to: to || cityName,
+    to,
     date,
     time: pickupTime,
     roundTrip: false,
     city: cityName,
-    packageHours
+    packageHours: 4
   };
 }
 
@@ -99,7 +99,9 @@ export default function CityCabBookingWidget({
   );
   const [date, setDate] = useState(initialTrip?.date || "");
   const [time, setTime] = useState(initialTrip?.time || "09:00");
-  const [packageHours, setPackageHours] = useState(Number(initialTrip?.packageHours) || 4);
+  const [packageHours, setPackageHours] = useState(() =>
+    initialTrip?.tripType === "hourly" ? Number(initialTrip.packageHours) || 0 : 0
+  );
   const [roundTrip, setRoundTrip] = useState(Boolean(initialTrip?.roundTrip));
   const [error, setError] = useState("");
 
@@ -116,19 +118,51 @@ export default function CityCabBookingWidget({
     setToCoords(initialTrip.toLat != null ? { lat: initialTrip.toLat, lng: initialTrip.toLng } : null);
     if (initialTrip.date) setDate(initialTrip.date);
     if (initialTrip.time) setTime(initialTrip.time);
-    if (initialTrip.packageHours) setPackageHours(Number(initialTrip.packageHours));
+    if (initialTrip.tripType === "hourly") setPackageHours(Number(initialTrip.packageHours) || 0);
     setRoundTrip(Boolean(initialTrip.roundTrip));
   }, [cityName, initialTrip?.tripType, initialTrip?.from, initialTrip?.to, initialTrip?.date, initialTrip?.time, initialTrip?.packageHours, initialTrip?.roundTrip]);
 
   const showDrop = tripKind !== "hourly";
-  const needsDrop = tripKind === "outstation" || tripKind === "airport";
+  const needsDrop = tripKind !== "hourly";
+
+  function publishTrip(next = {}) {
+    if (!onSearch) return;
+    const kind = next.tripKind || tripKind;
+    const pickup = String(next.from ?? from).trim();
+    const drop = String(next.to ?? to).trim();
+    const hours = next.packageHours ?? packageHours;
+    if (!pickup) return;
+    const trip = toEngineTrip({
+      tripKind: kind,
+      from: pickup,
+      to: drop,
+      date: date || today,
+      time,
+      cityName,
+      packageHours: hours,
+      roundTrip: kind === "outstation" ? Boolean(next.roundTrip ?? roundTrip) : false
+    });
+    const pickupCoords = next.fromCoords === undefined ? fromCoords : next.fromCoords;
+    const dropCoords = next.toCoords === undefined ? toCoords : next.toCoords;
+    if (pickupCoords?.lat != null) {
+      trip.fromLat = pickupCoords.lat;
+      trip.fromLng = pickupCoords.lng;
+    }
+    if (dropCoords?.lat != null) {
+      trip.toLat = dropCoords.lat;
+      trip.toLng = dropCoords.lng;
+    }
+    onSearch(trip);
+  }
 
   function handleTripKind(id) {
     setTripKind(id);
     setError("");
-    if (id === "airport" && airportLabel && (!to || to === cityName)) {
-      setTo(airportLabel);
-    }
+    const nextHours = id === "hourly" ? 0 : packageHours;
+    const nextDrop = id === "airport" && airportLabel && (!to || to === cityName) ? airportLabel : to;
+    if (id === "hourly") setPackageHours(0);
+    if (nextDrop !== to) setTo(nextDrop);
+    publishTrip({ tripKind: id, packageHours: nextHours, to: nextDrop });
   }
 
   function handleSearch(event) {
@@ -141,13 +175,17 @@ export default function CityCabBookingWidget({
       return;
     }
     if (needsDrop && !drop) {
-      setError(tripKind === "airport" ? "Enter the airport or city drop." : "Enter a destination.");
+      setError(tripKind === "airport" ? "Enter the airport or city drop." : "Enter a drop location.");
+      return;
+    }
+    if (tripKind === "hourly" && !(packageHours > 0)) {
+      setError("Select a package.");
       return;
     }
     const trip = toEngineTrip({
       tripKind,
       from: pickup,
-      to: drop || cityName,
+      to: drop,
       date: date || today,
       time,
       cityName,
@@ -235,11 +273,18 @@ export default function CityCabBookingWidget({
             <PlaceAutocomplete
               placeholder={tripKind === "airport" ? airportLabel || "Airport or city drop" : "Destination"}
               value={to}
-              onChange={setTo}
+              onChange={(value) => {
+                setTo(value);
+                if (!String(value || "").trim()) publishTrip({ to: "", toCoords: null });
+              }}
               allowCurrentLocation={false}
               onResolved={(area) => {
-                setToCoords(area?.lat != null ? { lat: area.lat, lng: area.lng } : null);
-                if (area?.label) setTo(area.label);
+                const nextCoords = area?.lat != null ? { lat: area.lat, lng: area.lng } : null;
+                setToCoords(nextCoords);
+                if (area?.label) {
+                  setTo(area.label);
+                  publishTrip({ to: area.label, toCoords: nextCoords });
+                }
               }}
               inputClassName={fieldInputClass}
             />
@@ -251,10 +296,15 @@ export default function CityCabBookingWidget({
             </label>
             <select
               id="city-cab-package"
-              value={packageHours}
-              onChange={(event) => setPackageHours(Number(event.target.value))}
+              value={packageHours || ""}
+              onChange={(event) => {
+                const hours = Number(event.target.value) || 0;
+                setPackageHours(hours);
+                publishTrip({ tripKind: "hourly", packageHours: hours, to: "" });
+              }}
               className="mt-0.5 w-full border-0 bg-transparent px-0 text-sm font-semibold text-slate-900 outline-none"
             >
+              <option value="">Select package</option>
               {HOURLY_PACKAGES.map((pkg) => (
                 <option key={pkg.hours} value={pkg.hours}>
                   {pkg.label}
@@ -316,7 +366,7 @@ export default function CityCabBookingWidget({
 
       <button
         type="submit"
-        className="mt-3 min-h-11 w-full rounded-xl bg-[var(--cabzii-cta)] px-4 text-sm font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]"
+        className="mt-3 min-h-11 w-full cursor-pointer rounded-xl bg-[var(--cabzii-cta)] px-4 text-sm font-bold text-[var(--cabzii-ink)] hover:bg-[var(--cabzii-cta-hover)]"
       >
         Search cabs
       </button>
