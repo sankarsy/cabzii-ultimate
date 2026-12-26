@@ -12,8 +12,8 @@ const FALLBACK_LINKS = [
   { label: "All routes", href: "/routes", hint: "", children: [] }
 ];
 
-const RETIRED_HREF = /^\/(holidays|tour-packages|packages|tour-booking)(\/|$)/i;
-const RETIRED_LABEL = /holiday packages?|tour packages?/i;
+const RETIRED_HREF = /^\/(holidays|packages|tour-booking)(\/|$)/i;
+const RETIRED_LABEL = /holiday packages?/i;
 
 function isLiveRelatedLink(link) {
   if (!link) return false;

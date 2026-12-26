@@ -3,6 +3,7 @@ const QUICK_LINKS = {
   drivers: "/call-driver",
   buses: "/buses",
   tirupati: "/chennai/outstation/chennai-to-tirupati",
+  tours: "/tour-packages",
   booking: "/cabs",
   testimonials: "/testimonials",
   locations: "/contact",
@@ -90,8 +91,8 @@ export function generateChatReply(message, { name = "there", history = [] } = {}
 
   if (pick(text, ["holiday package", "holiday tour", "honeymoon", "tour package"])) {
     return {
-      reply: `Cabzii books cabs, acting drivers and bus tickets — not holiday tour packages. For temple trips, book an outstation cab such as Chennai to Tirupati.\n\n👉 ${QUICK_LINKS.tirupati}`,
-      suggestions: ["Chennai to Tirupati", "Book outstation cab"]
+      reply: `Cabzii books a cab and driver for round trips from Chennai — Ooty, Kodaikanal, Tirupati and more. Hotels and tickets are not included.\n\n👉 ${QUICK_LINKS.tours}`,
+      suggestions: ["Chennai to Ooty cab", "Chennai to Tirupati"]
     };
   }
 

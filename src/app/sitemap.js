@@ -16,6 +16,7 @@ import { isKeepAirportCity, isKeepRouteSlug, isKeepSeoCity, KEEP_ACTING_DRIVER_C
 import { isLiveApiHostProtected } from "../lib/liveApiHostGuard";
 import { resolveProductImageSeo } from "../lib/dynamicImageSeo";
 import { dedupeSitemapEntries, isPublishedBlogPost } from "../lib/seo/sitemapUtils";
+import { listTourPackages } from "../lib/tourPackages";
 
 const HERO_IMAGE = `${SITE_URL}/images/hero-banner.svg`;
 
@@ -54,6 +55,7 @@ export default async function sitemap() {
   const staticRoutes = [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1, images: [HERO_IMAGE] },
     { url: `${base}/cabs`, lastModified: now, changeFrequency: "daily", priority: 0.95, images: [HERO_IMAGE] },
+    { url: `${base}/tour-packages`, lastModified: now, changeFrequency: "weekly", priority: 0.9, images: [HERO_IMAGE] },
     { url: `${base}/tariff`, lastModified: now, changeFrequency: "weekly", priority: 0.9, images: [HERO_IMAGE] },
     { url: `${base}/call-driver`, lastModified: now, changeFrequency: "weekly", priority: 0.95, images: [HERO_IMAGE] },
     { url: `${base}/earn`, lastModified: now, changeFrequency: "weekly", priority: 0.9, images: [HERO_IMAGE] },
@@ -257,8 +259,16 @@ export default async function sitemap() {
       priority: item.pageType === "cab-booking" ? 0.95 : 0.9
     }));
 
+  const tourPackageRoutes = listTourPackages().map((tour) => ({
+    url: `${base}${tour.href}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.82
+  }));
+
   return dedupeSitemapEntries([
     ...staticRoutes,
+    ...tourPackageRoutes,
     ...cityRoutes,
     ...actingDriverKeepPages,
     ...cmsCityPageRoutes,

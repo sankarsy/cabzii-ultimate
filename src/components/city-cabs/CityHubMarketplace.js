@@ -51,14 +51,14 @@ function withCityCoords(trip = {}) {
     next.packageHours = 0;
     next.packageId = "";
   }
-  if (next.fromLat == null) {
+  if (next.fromLat == null || next.fromLng == null || (next.fromLat === 0 && next.fromLng === 0)) {
     const hit = coordsForPlaceLabel(next.from);
     if (hit) {
       next.fromLat = hit.lat;
       next.fromLng = hit.lng;
     }
   }
-  if (next.toLat == null) {
+  if (next.toLat == null || next.toLng == null || (next.toLat === 0 && next.toLng === 0)) {
     const hit = coordsForPlaceLabel(next.to);
     if (hit) {
       next.toLat = hit.lat;

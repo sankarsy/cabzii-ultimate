@@ -27,7 +27,7 @@ const SEO_PREFIX_REDIRECTS = {
 
 const TIRUPATI_PACKAGE_SLUG = "tirupati-balaji-darshan-tirupati";
 const TIRUPATI_ROUTE_PATH = "/chennai/outstation/chennai-to-tirupati";
-const RETIRED_HOLIDAY_PREFIXES = ["/holidays", "/tour-packages", "/packages"];
+const RETIRED_HOLIDAY_PREFIXES = ["/holidays", "/packages"];
 
 function retiredHolidayRedirect(pathname) {
   if (pathname === "/tour-booking") return "/";

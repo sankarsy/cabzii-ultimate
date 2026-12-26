@@ -1,6 +1,11 @@
 export function parseCoord(value) {
+  if (value == null || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
+}
+
+function hasCoordPair(lat, lng) {
+  return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
 }
 
 export function appendTripCoords(params, trip) {
@@ -24,12 +29,7 @@ export function readTripCoords(get) {
 }
 
 export function hasRouteEndpoints(trip) {
-  return (
-    Number.isFinite(trip?.fromLat) &&
-    Number.isFinite(trip?.fromLng) &&
-    Number.isFinite(trip?.toLat) &&
-    Number.isFinite(trip?.toLng)
-  );
+  return hasCoordPair(trip?.fromLat, trip?.fromLng) && hasCoordPair(trip?.toLat, trip?.toLng);
 }
 
 export function formatDistance(km) {

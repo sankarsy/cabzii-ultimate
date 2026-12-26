@@ -31,7 +31,20 @@ const CITY_COORDS = {
   tirunelveli: { lat: 8.7139, lng: 77.7567, city: "Tirunelveli" },
   thanjavur: { lat: 10.787, lng: 79.1378, city: "Thanjavur" },
   hosur: { lat: 12.7409, lng: 77.8253, city: "Hosur" },
-  nagercoil: { lat: 8.1833, lng: 77.4119, city: "Nagercoil" }
+  nagercoil: { lat: 8.1833, lng: 77.4119, city: "Nagercoil" },
+  mysore: { lat: 12.2958, lng: 76.6394, city: "Mysore" },
+  mysuru: { lat: 12.2958, lng: 76.6394, city: "Mysore" },
+  rameswaram: { lat: 9.2876, lng: 79.3129, city: "Rameswaram" },
+  kanyakumari: { lat: 8.0883, lng: 77.5385, city: "Kanyakumari" },
+  wayanad: { lat: 11.6854, lng: 76.132, city: "Wayanad" },
+  kalpetta: { lat: 11.6854, lng: 76.132, city: "Wayanad" },
+  yercaud: { lat: 11.7753, lng: 78.2093, city: "Yercaud" },
+  munnar: { lat: 10.0889, lng: 77.0595, city: "Munnar" },
+  coorg: { lat: 12.4244, lng: 75.7382, city: "Coorg" },
+  madikeri: { lat: 12.4244, lng: 75.7382, city: "Coorg" },
+  valparai: { lat: 10.326, lng: 76.951, city: "Valparai" },
+  mahabalipuram: { lat: 12.6269, lng: 80.1927, city: "Mahabalipuram" },
+  mamallapuram: { lat: 12.6269, lng: 80.1927, city: "Mahabalipuram" }
 };
 
 function normalizeKey(value) {

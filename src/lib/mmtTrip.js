@@ -62,6 +62,10 @@ export function parseTripSearchParams(searchParams) {
   const to = get("to") || get("drop") || "";
   const date = get("date") || todayStr();
   const time = get("time") || "09:00";
+  const returnDate = get("returnDate") || "";
+  const adults = Number(get("adults"));
+  const kids = Number(get("kids"));
+  const passengers = Number(get("passengers"));
   const roundTrip = get("roundTrip") === "true";
   const direction = get("direction") || "pickup";
   const packageHoursRaw = Number(get("packageHours"));
@@ -77,6 +81,10 @@ export function parseTripSearchParams(searchParams) {
     to,
     date,
     time,
+    returnDate,
+    adults: adults > 0 ? adults : undefined,
+    kids: kids >= 0 && get("kids") !== "" ? kids : undefined,
+    passengers: passengers > 0 ? passengers : undefined,
     roundTrip,
     direction,
     packageHours,
@@ -155,7 +163,8 @@ export function cabResultsHref(trip) {
   const type = String(trip?.tripType || "").toLowerCase();
   if (type === "outstation") {
     const pretty = outstationHrefFromTrip(trip);
-    if (pretty) return pretty;
+    const toSlug = citySlugFromPlaceLabel(trip?.to);
+    if (pretty && toSlug && !trip?.roundTrip) return pretty;
     const fromSlug = citySlugFromPlaceLabel(trip?.from || trip?.city);
     if (fromSlug && !String(trip?.to || "").trim()) return `/services/outstation-cab/${fromSlug}`;
   }
@@ -190,6 +199,10 @@ export function tripToSearchQuery(trip) {
   if (trip.to) params.set("to", trip.to);
   if (trip.date) params.set("date", trip.date);
   if (trip.time) params.set("time", trip.time);
+  if (trip.returnDate) params.set("returnDate", trip.returnDate);
+  if (trip.adults) params.set("adults", String(trip.adults));
+  if (trip.kids != null && trip.kids !== "") params.set("kids", String(trip.kids));
+  if (trip.passengers) params.set("passengers", String(trip.passengers));
   if (trip.roundTrip) params.set("roundTrip", "true");
   if (trip.direction) params.set("direction", trip.direction);
   if (trip.tripType === "hourly" && trip.packageHours) {

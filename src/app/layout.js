@@ -1,22 +1,22 @@
 import "./globals.css";
-import { Figtree, Sora } from "next/font/google";
+import localFont from "next/font/local";
 import { fetchSiteReviewStats } from "../lib/serverReviewStats";
 import { SITE_ICONS } from "../lib/brandAssets";
 import { DEFAULT_KEYWORDS, HOME_SEO_TITLE, SITE_URL, organizationJsonLd, taxiServiceJsonLd, websiteJsonLd } from "../lib/seo";
 import { headers } from "next/headers";
 import { escapeJsonLd } from "../lib/sanitizeHtml";
 
-const figtree = Figtree({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const figtree = localFont({
+  src: "./fonts/figtree-latin.woff2",
+  weight: "400 700",
   variable: "--font-figtree",
   display: "swap",
   preload: true
 });
 
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+const sora = localFont({
+  src: "./fonts/sora-latin.woff2",
+  weight: "600 800",
   variable: "--font-sora",
   display: "swap"
 });

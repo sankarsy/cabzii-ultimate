@@ -3,12 +3,13 @@ import { geocodeAddress as nominatimGeocode } from "../../../lib/nominatimServer
 import { getDrivingRoute } from "../../../lib/openRouteService";
 
 function num(value) {
+  if (value == null || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
 
 async function resolvePoint(lat, lng, label) {
-  if (lat != null && lng != null) return { lat, lng };
+  if (lat != null && lng != null && !(lat === 0 && lng === 0)) return { lat, lng };
   if (!label) return null;
   if (googleMapsConfigured()) {
     try {

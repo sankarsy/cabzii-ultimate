@@ -13,6 +13,7 @@ import HomeBlogTeasers from "./HomeBlogTeasers";
 import HomeFleetLoader from "./HomeFleetLoader";
 import HomeFleetSection from "./HomeFleetSection";
 import HomeSectionHeader from "./HomeSectionHeader";
+import HomeTourSection from "../tours/HomeTourSection";
 
 /**
  * Conversion order after search:
@@ -39,6 +40,8 @@ export default function HomeBelowFold({
           </div>
         </div>
       </div>
+
+      <HomeTourSection />
 
       <CallDriverHomeSection services={callDriverServices} />
       <div className="hidden sm:block">

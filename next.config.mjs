@@ -50,6 +50,12 @@ const nextConfig = {
     optimizePackageImports: []
   },
   webpack(config, { dev, isServer }) {
+    // exceljs loads unzipper, which optionally requires the AWS SDK for S3 zips.
+    // Cabzii never opens S3 archives, and Vercel fails the build if that optional module is missing.
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "@aws-sdk/client-s3": false
+    };
     if (dev && !isServer) {
       // If the graph has no async chunks, webpack emits `u() { return undefined }`
       // and any leftover chunk load becomes GET /_next/undefined.

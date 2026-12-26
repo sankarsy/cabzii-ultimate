@@ -28,6 +28,7 @@ const COLUMNS = [
     title: "Book on Cabzii",
     links: [
       { label: "Outstation Cabs", href: "/cabs" },
+      { label: "Cab tours from Chennai", href: "/tour-packages" },
       { label: "Airport Taxi Chennai", href: "/chennai/airport-cab-booking" },
       { label: "Hire a Driver", href: "/call-driver" },
       { label: "Cab Booking Chennai", href: "/chennai" },
